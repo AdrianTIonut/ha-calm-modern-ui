@@ -629,7 +629,7 @@ class CcuHeaderCard extends CcuBase {
   _entityIds() {
     const h = this._config.header;
     const rt = h.values.flatMap((v) => (v.runtimeCfg ? [v.runtimeCfg.load, v.runtimeCfg.capacity_entity, v.runtimeCfg.capacity_ah_entity, v.runtimeCfg.grid_present, v.runtimeCfg.power].concat(v.runtimeCfg.load_entities || []).filter(Boolean) : []));
-    return h.values.map((v) => v.entity).concat(h.right ? [h.right.entity] : [], rt);
+    return h.values.map((v) => v.entity).concat(h.values.flatMap((v) => [v.sub_entity, v.active_entity]).filter(Boolean), h.right ? [h.right.entity] : [], rt);
   }
   _hasClock() { return !!(this._config && this._config.header.clock); }
   _html(now) {

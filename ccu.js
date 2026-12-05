@@ -1,4 +1,4 @@
-/* Calm Modern UI (ccu) — generat de build.mjs din src/: theme.js, i18n.mjs, presets.mjs, config.mjs, state.mjs, actions.mjs, gestures.mjs, icons.mjs, render.mjs, graph-data.mjs, graph-card.mjs, energy.mjs, weather.mjs, controls.mjs, radio.mjs, vehicles.mjs, editor.mjs, cards.mjs */
+/* Calm Modern UI (ccu) — generat de build.mjs din src/: theme.js, i18n.mjs, presets.mjs, config.mjs, state.mjs, actions.mjs, gestures.mjs, icons.mjs, pictures.mjs, render.mjs, graph-data.mjs, graph-card.mjs, energy.mjs, weather.mjs, controls.mjs, radio.mjs, vehicles.mjs, editor.mjs, cards.mjs */
 (() => {
 'use strict';
 const __m = {};
@@ -452,6 +452,8 @@ const CCU_THEME = `
 .ccu-head .vals > span.has-label .ccu-ico { --ico: 22px; }
 .ccu-head .vals .tx { display: grid; line-height: 1.15; } .ccu-head .vals .tx b { font-size: 13.5px; font-weight: 600; }
 .ccu-head .vals .tx small { font-size: 11px; font-weight: 500; color: var(--ccu-muted); } .ccu-head .vals .tx small.rt { font-size: 10.5px; white-space: nowrap; }
+.ccu-head .vals .tx small.sub i { font-style: normal; }
+:host([data-feat~="bar"]) .ccu-head .vals .tx.has-sub { flex-direction: column; }   /* al doilea rând stă sub valoare și în stilul „bar” */
 .ccu-head .clock { text-align: right; line-height: 1.1; font-size: 22px; font-weight: 600; letter-spacing: -.01em; padding-left: 12px; border-left: var(--ccu-bw) solid var(--ccu-line); }
 .ccu-head .clock small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--ccu-muted); letter-spacing: 0; }
 .c-accent { color: var(--ccu-c-blue); } .c-on { color: var(--ccu-c-yellow); } .c-alert { color: var(--ccu-c-orange); } .c-ok { color: var(--ccu-c-green); } .c-muted { color: var(--ccu-muted); }
@@ -612,7 +614,8 @@ const CCU_THEME = `
 .ccu-bat-shell[data-state="backup"] .fill { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 16px -2px rgba(244,105,75,.55); }
 .ccu-bat-shell .pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .ccu-bat-info { display: grid; gap: 6px; font-size: 13px; min-width: 0; } .ccu-bat-info .a { color: var(--ccu-muted); } .ccu-bat-info .a b { color: var(--ccu-text); font-weight: 600; } .ccu-bat-info .e { white-space: nowrap; } .ccu-bat-info .u, .ccu-bat-info .a, .ccu-bat-info .d { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .ccu-bat-info i { font-style: normal; } .ccu-bat-info b { white-space: nowrap; } .ccu-bat-info .u, .ccu-bat-info .d { color: var(--ccu-muted); } .ccu-bat-info .u b, .ccu-bat-info .d b { color: var(--ccu-text); font-weight: 600; } .ccu-bat-info .d { font-size: 12px; }
-.ccu-bat-slider { position: relative; margin: 20px 10px 58px; }
+.ccu-bat-slider { position: relative; margin: 20px 10px 36px; }   /* jos: loc pentru eticheta de sub cursor (un rând) */
+.ccu-bat-slider.two { margin-bottom: 48px; }   /* pană de curent: două praguri, iar „oprire invertor” se rupe pe două rânduri */
 .ccu-bat-slider .tr { height: 4px; border-radius: 2px; background: rgba(148,163,184,.26); } .ccu-bat-slider .fl { height: 100%; border-radius: 2px; background: var(--ccu-c-yellow); box-shadow: 0 0 8px color-mix(in srgb, var(--ccu-c-yellow) 50%, transparent); }
 .ccu-bat-slider .mk { position: absolute; top: -4px; transform: translateX(-50%); display: grid; justify-items: center; }
 .ccu-bat-slider .mk i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ccu-bg); box-shadow: 0 0 8px currentColor; }
@@ -727,7 +730,231 @@ const CCU_THEME = `
   .ccu-head .vals .ccu-ico, .ccu-head .vals > span.has-label .ccu-ico { --ico: 13px; } .ccu-head .vals .tx b { font-size: 12.5px; } .ccu-head .vals .tx small.rt { font-size: 10px; }
   .ccu-head .clock { font-size: 16px; padding-left: 6px; }
 }
+/* 4–6 valori: locul liber se împarte egal între ele, fiecare centrată în partea ei (cu cel mult 3 valori antetul rămâne ca înainte) */
+.ccu-head.four .vals > span, .ccu-head.four .vals > span.has-label { flex: 1 1 auto; justify-content: center; }
+/* al doilea rând rămâne vizibil pe ecrane înguste, fără textul de după valoare */
+@container (max-width: 520px) {
+  .ccu-head .vals > span.has-label .tx small.sub { display: block; }
+  .ccu-head .vals .tx small.sub i { display: none; }
+}
+/* 4 valori: pe un card mediu se strâng; pe telefon stau tot pe un rând, cu iconița deasupra (fără iconița antetului și fără ceas / valoarea din dreapta) */
+@container (max-width: 760px) {
+  .ccu-head.four > .ccu-ico { display: none; }
+  .ccu-head.four .vals > span, .ccu-head.four .vals > span.has-label { padding: 0 8px; gap: 6px; }
+  .ccu-head.four .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 600px) {
+  .ccu-head.four { padding: 10px 2px; gap: 0; }
+  .ccu-head.four .clock { display: none; }
+  .ccu-head.four .vals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  .ccu-head.four .vals > span, .ccu-head.four .vals > span.has-label, .ccu-head.four .vals > span:first-child { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; padding: 0 2px; text-align: center; }
+  .ccu-head.four .vals .ccu-ico, .ccu-head.four .vals > span.has-label .ccu-ico { --ico: 20px; }
+  .ccu-head.four .vals .tx { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
+  .ccu-head.four .vals .tx b { font-size: 14px; }
+  .ccu-head.four .vals > span.has-label .tx small { display: block; font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .ccu-head.four .vals > span.has-label .tx small.rt { font-size: 10.5px; white-space: normal; }
+  .ccu-head.four .vals .tx small.sub i { display: none; }
+}
+@container (max-width: 340px) {
+  .ccu-head.four .vals { font-size: 12px; } .ccu-head.four .vals .tx b { font-size: 12.5px; }
+}
+/* aceleași reguli pentru stilul „bar”, care are selectori mai puternici */
+@container (max-width: 900px) {
+  :host([data-feat~="bar"]) .ccu-head.four > .ccu-ico, :host([data-feat~="bar"]) .ccu-head.four .clock .ck { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label { padding: 0 8px; gap: 6px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label .ccu-ico { --ico: 22px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx b { font-size: 16px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx small { font-size: 12px; }
+}
+@container (max-width: 700px) {   /* stilul „bar” are text mai mare: trece mai devreme pe iconița deasupra */
+  :host([data-feat~="bar"]) .ccu-head.four { padding: 10px 2px; gap: 0; }
+  :host([data-feat~="bar"]) .ccu-head.four > .ccu-ico, :host([data-feat~="bar"]) .ccu-head.four .clock { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span, :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; padding: 0 2px; text-align: center; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label .ccu-ico { --ico: 20px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx b { font-size: 14px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label .tx small { display: block; font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label .tx small.rt { white-space: normal; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx small.sub i { display: none; }
+}
+@container (max-width: 460px) {
+  :host([data-feat~="bar"]) .ccu-head .vals .tx small.sub { display: block; }
+}
+@container (max-width: 340px) {
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx b { font-size: 12.5px; }
+}
+/* 5–6 valori: un rând pe card lat; mai îngust se scurtează textul, apoi trec pe două rânduri (3 + 2 / 3 + 3) */
+@container (max-width: 1150px) {
+  .ccu-head.four.many > .ccu-ico { display: none; }
+}
+@container (max-width: 1060px) {
+  .ccu-head.four.many.n6 .vals .tx small.sub i { display: none; }
+  .ccu-head.four.many.n6 .vals > span, .ccu-head.four.many.n6 .vals > span.has-label { padding: 0 7px; gap: 6px; }
+  .ccu-head.four.many.n6 .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 900px) {
+  .ccu-head.four.many.n5 .vals .tx small.sub i { display: none; }
+  .ccu-head.four.many.n5 .vals > span, .ccu-head.four.many.n5 .vals > span.has-label { padding: 0 7px; gap: 6px; }
+  .ccu-head.four.many.n5 .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 700px) {
+  .ccu-head.four.many.n6 > .ccu-ico { display: none; }
+  .ccu-head.four.many.n6 .vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  .ccu-head.four.many.n6 .vals > span, .ccu-head.four.many.n6 .vals > span.has-label { min-width: 0; }
+  .ccu-head.four.many.n6 .vals > span:nth-child(4) { border-left: 0; padding-left: 0; }
+}
+@container (max-width: 620px) {
+  .ccu-head.four.many.n5 > .ccu-ico { display: none; }
+  .ccu-head.four.many.n5 .vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  .ccu-head.four.many.n5 .vals > span, .ccu-head.four.many.n5 .vals > span.has-label { min-width: 0; }
+  .ccu-head.four.many.n5 .vals > span:nth-child(4) { border-left: 0; padding-left: 0; }
+}
+@container (max-width: 600px) {
+  .ccu-head.four.many.n5 .vals { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
+  .ccu-head.four.many.n5 .vals > span:nth-child(4) { border-left: var(--ccu-bw) solid var(--ccu-line); padding: 0 2px; }
+  .ccu-head.four.many.n6 .vals { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+  .ccu-head.four.many.n6 .vals > span:nth-child(4) { border-left: 0; }
+}
+@container (max-width: 380px) {
+  .ccu-head.four.many.n5 .vals .tx b { font-size: 12.5px; }
+}
+@container (max-width: 329px) {
+  .ccu-head.four.many.n5 .vals { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+  .ccu-head.four.many.n5 .vals > span:nth-child(4) { border-left: 0; }
+}
+/* la fel în stilul „bar”, care are text mai mare */
+@container (max-width: 1150px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many > .ccu-ico, :host([data-feat~="bar"]) .ccu-head.four.many .clock .ck { display: none; }
+}
+@container (max-width: 1240px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals .tx small.sub i { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span, :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span.has-label { padding: 0 7px; gap: 6px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 1000px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals .tx small.sub i { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span, :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span.has-label { padding: 0 7px; gap: 6px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 1000px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 > .ccu-ico { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span, :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span.has-label { min-width: 0; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span:nth-child(4) { border-left: 0; padding-left: 0; }
+}
+@container (max-width: 860px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 > .ccu-ico { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span, :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span.has-label { min-width: 0; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span:nth-child(4) { border-left: 0; padding-left: 0; }
+}
+@container (max-width: 700px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many .vals { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many .vals > span:nth-child(4) { border-left: 0; }
+}
 
+
+/* imagine în loc de iconiță: rotundă, mai mare decât iconița (!important: trece peste toate mărimile de iconiță de mai sus) */
+.ccu-head .vals .ccu-ico.pic { --ico: 34px !important; flex: 0 0 auto; border-radius: 50%; overflow: hidden; filter: none; }
+.ccu-head .vals .ccu-ico.pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ccu-head .vals .ccu-ico.pic.sq { border-radius: 5px; }   /* picture_square: colțurile imaginii rămân */
+@container (max-width: 1060px) { .ccu-head.many .vals .ccu-ico.pic { --ico: 28px !important; } }
+@container (max-width: 620px) { .ccu-head .vals .ccu-ico.pic { --ico: 28px !important; } }
+@container (max-width: 520px) { .ccu-head .vals .ccu-ico.pic { --ico: 24px !important; } }
+@container (max-width: 440px) { .ccu-head .vals .ccu-ico.pic { --ico: 18px !important; } }
+@container (max-width: 380px) { .ccu-head .vals .ccu-ico.pic { --ico: 14px !important; } }
+@container (max-width: 340px) { .ccu-head .vals .ccu-ico.pic { --ico: 13px !important; } }
+@container (max-width: 760px) { .ccu-head.four .vals .ccu-ico.pic { --ico: 24px !important; } }
+@container (max-width: 600px) { .ccu-head.four .vals .ccu-ico.pic { --ico: 30px !important; } }
+/* stilul „bar”: pe card îngust imaginea are cât iconița, ca să nu ceară loc în plus */
+@container (max-width: 900px) { :host([data-feat~="bar"]) .ccu-head.four .vals .ccu-ico.pic { --ico: 22px !important; } }
+@container (max-width: 760px) { :host([data-feat~="bar"]) .ccu-head .vals .ccu-ico.pic { --ico: 30px !important; } }
+@container (max-width: 640px) { :host([data-feat~="bar"]) .ccu-head .vals .ccu-ico.pic { --ico: 24px !important; } }
+@container (max-width: 460px) { :host([data-feat~="bar"]) .ccu-head .vals .ccu-ico.pic { --ico: 18px !important; } }
+@container (max-width: 700px) { :host([data-feat~="bar"]) .ccu-head.four .vals .ccu-ico.pic { --ico: 30px !important; } }
+
+/* pozele incluse (pictures.mjs): stau fixe; se mișcă doar cu data-run (aparat activ) și fără „reduce motion” */
+.ccu-ico.pic svg.ccup { display: block; width: 100%; height: 100%; stroke: none; fill: none; filter: none; overflow: visible; animation: none; }
+/* pozele incluse n-au casetă: nu se decupează și pot fi ceva mai mari decât o fotografie */
+.ccu-head .vals .ccu-ico.pic.flat { --ico: 34px !important; border-radius: 0; overflow: visible; }
+@container (max-width: 1060px) { .ccu-head.many .vals .ccu-ico.pic.flat { --ico: 28px !important; } }
+@container (max-width: 760px) { .ccu-head.four .vals .ccu-ico.pic.flat { --ico: 28px !important; } }
+@container (max-width: 620px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 28px !important; } }
+@container (max-width: 520px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 24px !important; } }
+@container (max-width: 440px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 20px !important; } }
+@container (max-width: 380px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 16px !important; } }
+@container (max-width: 340px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 13px !important; } }
+@container (min-width: 601px) and (max-width: 715px) { .ccu-head.four.many.n6 .vals .ccu-ico.pic.flat { --ico: 24px !important; } }
+@container (max-width: 600px) { .ccu-head.four .vals .ccu-ico.pic.flat { --ico: 32px !important; } }
+@container (max-width: 380px) { .ccu-head.four .vals .ccu-ico.pic.flat { --ico: 30px !important; } }
+.ccup .m-rise { opacity: 0; }
+.ccup .m-spark { opacity: 0; transform: scale(.4); }
+.ccup .m-bub { opacity: 0; }
+.ccup .m-glow { opacity: .25; }
+@media not (prefers-reduced-motion: reduce) {
+  .ccu-ico.pic[data-run] .m-spin { animation: ccup-turn 1.3s linear infinite; }
+  .ccu-ico.pic[data-run] .m-turn { animation: ccup-turn 14s linear infinite; }
+  .ccu-ico.pic[data-run] .m-turn.slow { animation-duration: 6s; }
+  .ccu-ico.pic[data-run] .m-pulse { animation: ccup-pulse 2.2s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-glow { animation: ccup-glow 2.2s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-blink { animation: ccup-blink 1.6s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-rec { animation: ccup-blink 1.1s steps(2, jump-none) infinite; }
+  .ccu-ico.pic[data-run] .m-flicker { animation: ccup-flicker 2.6s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-rise { animation: ccup-rise 2.7s ease-out infinite; }
+  .ccu-ico.pic[data-run] .m-spark { animation: ccup-spark 1.4s ease-out infinite; }
+  .ccu-ico.pic[data-run] .m-flow { animation: ccup-flow 1s linear infinite; }
+  .ccu-ico.pic[data-run] .m-shine { animation: ccup-shine 3.2s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-cell { animation: ccup-cell 2.4s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-bob { animation: ccup-bob 1.8s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-wave { animation: ccup-wave 1.8s linear infinite; }
+  .ccu-ico.pic[data-run] .m-wave.back { animation-duration: 2.8s; animation-direction: reverse; }
+  .ccu-ico.pic[data-run] .m-rock { animation: ccup-rock 2.4s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-bub { animation: ccup-bub 2.2s ease-in infinite; }
+  .ccu-ico.pic[data-run] .m-flame { animation: ccup-flame .9s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-heat { animation: ccup-heat 1.5s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-spray { animation: ccup-spray 1.2s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-air { animation: ccup-air 1.5s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-pan { animation: ccup-pan 5s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-door { animation: ccup-door 5s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-needle { animation: ccup-needle 3s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-lid { animation: ccup-lid 3.4s ease-in-out infinite; }
+}
+@keyframes ccup-turn { to { transform: rotate(360deg); } }
+@keyframes ccup-pulse { 50% { transform: scale(1.12); } }
+@keyframes ccup-glow { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes ccup-blink { 50% { opacity: .3; } }
+@keyframes ccup-flicker { 0%, 100% { opacity: 1; } 45% { opacity: .55; } 60% { opacity: .95; } }
+@keyframes ccup-rise { 0% { transform: translate(0, 0) scale(.7); opacity: 0; } 20% { opacity: .9; } 100% { transform: translate(9px, -17px) scale(1.5); opacity: 0; } }
+@keyframes ccup-spark { 20% { opacity: .75; } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes ccup-flow { to { stroke-dashoffset: -30; } }
+@keyframes ccup-shine { 0%, 20% { transform: translateX(0); } 80%, 100% { transform: translateX(118px); } }
+@keyframes ccup-cell { 0% { opacity: 0; } 25%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ccup-bob { 50% { transform: translateY(-3px); } }
+@keyframes ccup-wave { to { transform: translateX(-24px); } }
+@keyframes ccup-rock { 0%, 100% { transform: rotate(-17deg); } 50% { transform: rotate(17deg); } }
+@keyframes ccup-bub { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: .95; } 100% { transform: translateY(-20px); opacity: 0; } }
+@keyframes ccup-flame { 0%, 100% { transform: scale(1, 1) skewX(0); } 35% { transform: scale(.93, 1.12) skewX(-4deg); } 70% { transform: scale(1.05, .93) skewX(4deg); } }
+@keyframes ccup-heat { 0% { transform: translateY(5px); opacity: .25; } 50% { opacity: 1; } 100% { transform: translateY(-5px); opacity: .25; } }
+@keyframes ccup-spray { 0%, 100% { transform: scale(.45); opacity: .35; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes ccup-air { 0% { transform: translate(4px, -5px); opacity: 0; } 35%, 65% { opacity: 1; } 100% { transform: translate(-4px, 6px); opacity: 0; } }
+@keyframes ccup-pan { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes ccup-door { 0%, 15% { transform: translateY(0); } 45%, 65% { transform: translateY(-19px); } 95%, 100% { transform: translateY(0); } }
+@keyframes ccup-needle { 0%, 100% { transform: rotate(-45deg); } 50% { transform: rotate(18deg); } }
+@keyframes ccup-lid { 0%, 55%, 100% { transform: rotate(0); } 70%, 85% { transform: rotate(17deg); } }
+:host([data-anim="off"]) .ccu-ico svg.ccup * { animation: none !important; }
+:host([data-anim="calm"]) .ccu-ico svg.ccup * { animation-iteration-count: 3 !important; }
+
+/* „bar” cu cel mult 3 valori și al doilea rând: strâns pe card mai mic, iar pe cel mai îngust imaginea stă deasupra valorii */
+@container (max-width: 720px) { :host([data-feat~="bar"]) .ccu-head.subs .vals > span.has-label { padding: 0 8px; gap: 6px; } }
+@container (max-width: 690px) { :host([data-feat~="bar"]) .ccu-head.subs .vals .tx small.sub i { display: none; } }
+@container (max-width: 600px) { .ccu-head.subs .vals .tx small.sub i { display: none; } }
+@container (max-width: 530px) { :host([data-feat~="bar"]) .ccu-head.subs > .ccu-ico { display: none; } :host([data-feat~="bar"]) .ccu-head.subs .vals > span.has-label { padding: 0 5px; gap: 5px; } }
+@container (max-width: 380px) {
+  :host([data-feat~="bar"]) .ccu-head.subs { padding-left: 8px; padding-right: 8px; gap: 6px; }
+  :host([data-feat~="bar"]) .ccu-head.subs .vals > span, :host([data-feat~="bar"]) .ccu-head.subs .vals > span.has-label { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0 5px; }
+  :host([data-feat~="bar"]) .ccu-head.subs .vals .tx { align-items: center; text-align: center; }
+}
 
 /* ---- controale (ccu-controls-card) + titlu de secțiune (ccu-title-card) ---- */
 .ctl { position: relative; box-sizing: border-box; display: grid; gap: 10px; padding: 12px 14px; min-width: 0; color: var(--ccu-text);
@@ -1149,7 +1376,8 @@ const EN = {
  "în {n} zile": "in {n} days",
  "Valoarea #{n}: entity_id lipsă sau invalid.": "Value #{n}: entity_id is missing or invalid.",
  "Valoarea #{n}: culoare \"{c}\" necunoscută (folosește {l}).": "Value #{n}: unknown color \"{c}\" (use {l}).",
- "Header: maximum 3 valori; restul sunt ignorate.": "Header: at most 3 values; the rest are ignored.",
+ "Header: maximum 6 valori; restul sunt ignorate.": "Header: at most 6 values; the rest are ignored.",
+ "Valoarea #{n}: „sub_entity” invalid — ignorat.": "Value #{n}: invalid “sub_entity” — ignored.",
  "Header: `right` are entity_id lipsă sau invalid — se arată ceasul.": "Header: `right` has a missing or invalid entity_id — the clock is shown instead.",
  "Meniu #{n}: lipsește „path” (adresă ce începe cu /) sau „back: true”.": "Menu #{n}: \"path\" (an address starting with /) or \"back: true\" is missing.",
  "Persoana #{n}: entity_id lipsă sau invalid.": "Person #{n}: entity_id is missing or invalid.",
@@ -1223,7 +1451,7 @@ const EN = {
  "Antet": "Header",
  "Arată ceasul": "Show the clock",
  "Valori": "Values",
- "Maximum 3 valori în antet.": "Up to 3 values in the header.",
+ "Maximum 6 valori în antet.": "Up to 6 values in the header.",
  "Adaugă valoare": "Add value",
  "Valoare": "Value",
  "Culoare": "Color",
@@ -1543,6 +1771,60 @@ const EN = {
  "Arată „Plin în” cât se încarcă": "Show “Full in” while charging",
  "+ = descărcare, − = încărcare.": "+ = discharging, − = charging.",
  "Arată autonomia sub valoare (pentru procentul bateriei)": "Show the runtime under the value (for the battery percentage)",
+ "Arată un al doilea rând din alt senzor": "Show a second line from another sensor",
+ "Arată imagine în loc de iconiță": "Show a picture instead of the icon",
+ "Duoton": "Duotone",
+ "Linie": "Line",
+ "Grafit": "Graphite",
+ "Galben (plastic, metal)": "Yellow (plastic, metal)",
+ "Albastru (hârtie)": "Blue (paper)",
+ "Verde (sticlă)": "Green (glass)",
+ "Maro (bio)": "Brown (organic)",
+ "Gri (rezidual)": "Grey (residual)",
+ "Roșu (periculos)": "Red (hazardous)",
+ "Alb (sticlă albă)": "White (clear glass)",
+ "Valoarea #{n}: stil de poză necunoscut „{s}” — ignorat.": "Value #{n}: unknown picture style “{s}” — ignored.",
+ "Valoarea #{n}: culoare de coș necunoscută „{c}” — ignorată.": "Value #{n}: unknown bin colour “{c}” — ignored.",
+ "Header: `picture_style` necunoscut (folosește {l}).": "Header: unknown `picture_style` (use {l}).",
+ "Alt stil pentru poza aceasta": "Another style for this picture",
+ "Stilul pozei": "Picture style",
+ "Alege culoarea coșului": "Choose the bin colour",
+ "Culoarea coșului": "Bin colour",
+ "Alege o culoare sau scrie un cod, ex. #8e44ad.": "Pick a colour or type a code, e.g. #8e44ad.",
+ "Alege stilul pozelor": "Choose the picture style",
+ "Pentru pozele incluse în card. Implicit: duoton.": "For the built-in pictures. Default: duotone.",
+ "Stilul pozelor": "Style of the pictures",
+ "Casă": "Home",
+ "Încărcător auto": "EV charger",
+ "Piscină": "Pool",
+ "Pompă de căldură": "Heat pump",
+ "Boiler": "Water heater",
+ "Mașină de spălat": "Washing machine",
+ "Uscător": "Dryer",
+ "Mașină de vase": "Dishwasher",
+ "Aer condiționat": "Air conditioner",
+ "Bec": "Light bulb",
+ "Cameră": "Camera",
+ "Garaj": "Garage",
+ "Apă": "Water",
+ "Gunoi": "Waste",
+ "Poză din card sau adresă (opțional)": "Built-in picture or address (optional)",
+ "Alege o poză animată sau scrie o adresă, ex. /local/solar.png. Gol = imaginea entității.": "Pick an animated picture or type an address, e.g. /local/solar.png. Empty = the entity picture.",
+ "Poză fixă (fără animație)": "Still picture (no animation)",
+ "Animează mereu": "Always animate",
+ "Animează după alt senzor (opțional)": "Animate by another sensor (optional)",
+ "Gol = valoarea de mai sus: peste 10 W sau pornit.": "Empty = the value above: more than 10 W, or on.",
+ "Valoarea #{n}: poza „{p}” nu există în card — ignorată.": "Value #{n}: the card has no picture “{p}” — ignored.",
+ "Valoarea #{n}: „active_entity” invalid — ignorat.": "Value #{n}: invalid “active_entity” — ignored.",
+ "Adresa imaginii (opțional)": "Picture address (optional)",
+ "Imagine pătrată (în loc de rotundă)": "Square picture (instead of round)",
+ "Imaginea entității. Dacă nu are, rămâne iconița.": "The entity picture. If it has none, the icon stays.",
+ "Ex. /local/solar.png. Gol = imaginea entității.": "E.g. /local/solar.png. Empty = the entity picture.",
+ "Valoarea #{n}: „picture” trebuie să fie o adresă din HA, care începe cu / — ignorată.": "Value #{n}: “picture” must be an address inside HA, starting with / — ignored.",
+ "Senzor pentru rândul de jos": "Sensor for the bottom line",
+ "Text după valoare (opțional)": "Text after the value (optional)",
+ "Ex. energia de azi (kWh). Ține locul etichetei.": "E.g. today’s energy (kWh). It takes the place of the label.",
+ "Ex. „azi”. Pe telefon se ascunde.": "E.g. “today”. Hidden on a phone.",
  "Adresă diferită pe tabletă și pe telefon": "Different address on a tablet and on a phone",
  "Adresa pe tabletă": "Address on a tablet",
  "Adresa pe telefon": "Address on a phone",
@@ -3102,6 +3384,128 @@ function iconAnim(name, entityId, enabled = true) {
 return { ICONS, DEFAULT_ANIM, nativeIcon, iconKey, iconSvg, iconAnim };
 })();
 
+__m["pictures"] = (() => {
+// src/pictures.mjs — pozele animate incluse în card (`picture: ccu:nume`), fără casetă, în trei stiluri din aceeași geometrie:
+// 'duo' (duoton, implicit), 'line' (linie), 'graphite' (grafit). Culorile vin din temă. Animațiile sunt în theme.js și rulează doar pe `.ccu-ico.pic[data-run]`.
+const { t } = __m["i18n"];
+const PICTURE_STYLES = ['duo', 'line', 'graphite'];
+
+const TOKEN = { blue: 'var(--ccu-c-blue, #60a5fa)', amber: 'var(--ccu-c-yellow, #e3b341)', green: 'var(--ccu-c-green, #3fbf8a)', coral: 'var(--ccu-c-red, #f4694b)' };
+const TEXT = 'var(--ccu-text, #e2e8f0)', MIX = (p) => `color-mix(in srgb, ${TEXT} ${p}%, var(--ccu-surface, #172236))`;
+
+function painter(style, n) {
+  return (role, width) => {
+    const [k, c] = role.split(':'), acc = TOKEN[c];
+    const stroke = (col, w) => `style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"`;
+    const fill = (col, extra = '') => `style="fill:${col};stroke:none${extra}"`;
+    if (style === 'line') {
+      if (k === 'a') return fill(acc);
+      if (k === 'al') return stroke(acc, width || 5.5);
+      return stroke(TEXT, width || (k === 'gs' ? 4.5 : 5.5));
+    }
+    if (style === 'duo') {
+      if (k === 'm') return fill(TEXT);
+      if (k === 's') return fill(MIX(45));
+      if (k === 'h') return fill(MIX(34));
+      if (k === 'g') return stroke(TEXT, width || 7);
+      if (k === 'gs') return stroke(MIX(55), width || 5);
+      return k === 'a' ? fill(acc) : stroke(acc, width || 6);
+    }
+    // graphite
+    if (k === 'm') return `style="fill:url(#${n}m);stroke:#c9d3e2;stroke-opacity:.55;stroke-width:1.2"`;
+    if (k === 's') return `style="fill:url(#${n}s);stroke:#9aa6b8;stroke-opacity:.35;stroke-width:1"`;
+    if (k === 'h') return `style="fill:url(#${n}h);stroke:#aab5c6;stroke-opacity:.7;stroke-width:1.6"`;
+    if (k === 'g') return stroke('#aab5c6', width || 6.5);
+    if (k === 'gs') return stroke('#6c788d', width || 4.5);
+    return k === 'a' ? fill(acc, ';filter:none') : stroke(acc, width || 5.5);
+  };
+}
+
+const rr = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}z`;
+const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 -${2 * r} 0z`;
+const drop = (x, y, s) => `M${x} ${y - 8 * s}c${3 * s} ${4.5 * s} ${6 * s} ${7.5 * s} ${6 * s} ${10.5 * s}a${6 * s} ${6 * s} 0 0 1 -${12 * s} 0c0 -${3 * s} ${3 * s} -${6 * s} ${6 * s} -${10.5 * s}z`;
+const at = (x, y, d) => `style="transform-origin:${x}px ${y}px${d !== undefined ? `;animation-delay:${d}s` : ''}"`;
+const lag = (d) => `style="animation-delay:${d}s"`;
+
+// fiecare poză: (P, o) → conținut; P(rol, grosime) = atributul de culoare, o.line / o.n
+const ART = {
+  grid: (P) => `<path d="M30 83L44 21Q50 11 56 21L70 83M16 36H84M16 36L40 24H60L84 36" ${P('g')}/><path d="M39 47L64 64M61 47L36 64M36 64L68 81M64 64L32 81" ${P('gs')}/>
+    ${[[11, 0], [75, .8]].map(([x, d]) => `<g class="m-blink" ${lag(d)}><path d="${rr(x, 41, 14, 6, 3)}" ${P('a:blue')}/><path d="${rr(x, 50, 14, 6, 3)}" ${P('a:blue')}/></g>`).join('')}<path d="${rr(21, 83, 18, 6, 3)}" ${P('m')}/><path d="${rr(61, 83, 18, 6, 3)}" ${P('m')}/>`,
+  solar: (P, o) => `<g class="m-turn" ${at(75, 22)}>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M75 5v4" transform="rotate(${a} 75 22)" ${P('al:amber', 4.5)}/>`).join('')}</g><path class="m-pulse" ${at(75, 22)} d="${circ(75, 22, 8)}" ${P(o.line ? 'al:amber' : 'a:amber')}/>
+    <path d="M24 43H70Q74 43 75 47L84 73Q85 78 80 78H15Q10 78 11 73L19 47Q20 43 24 43Z" ${P('m')}/>
+    ${o.line ? `<path d="M39 43L36 78M57 43L60 78M15 60H80" ${P('gs')}/>` : `<g ${P('h')}><path d="M24.5 48H37L35.5 58H21.5ZM41 48H53.5L54 58H39.5ZM57.5 48H70L73 58H58ZM20.5 62H35L33 73H17ZM39 62H54.5L55 73H38ZM58.5 62H74L77.5 73H59.5Z"/></g>`}
+    <path d="${rr(43, 79, 9, 8, 1)}" ${P('s')}/><path d="${rr(30, 86, 35, 5, 2.5)}" ${P('m')}/>`,
+  battery: (P) => `<path d="${rr(40, 8, 20, 9, 3)}" ${P('s')}/><path d="${rr(27, 17, 46, 73, 10)}" ${P('m')}/>${[[68, 0], [49.5, .5], [31, 1]].map(([y, d]) => `<path class="m-cell" ${lag(d)} d="${rr(36, y, 28, 13, 3.5)}" ${P('a:green')}/>`).join('')}`,
+  home: (P) => `<path d="M24 50L50 27L76 50V83Q76 88 71 88H29Q24 88 24 83Z" ${P('m')}/>${[[37, 57], [52.5, 57], [37, 71], [52.5, 71]].map(([x, y], i) => `<path class="m-flicker" ${lag(i * .4)} d="${rr(x, y, 10.5, 10, 2)}" ${P('a:amber')}/>`).join('')}<path d="M12 46L50 13L88 46" ${P('al:blue', 8)}/>`,
+  car: (P) => `<path d="${rr(21, 75, 13, 12, 4)}" ${P('s')}/><path d="${rr(66, 75, 13, 12, 4)}" ${P('s')}/><path d="${rr(8, 39, 11, 8, 4)}" ${P('m')}/><path d="${rr(81, 39, 11, 8, 4)}" ${P('m')}/>
+    <path d="M31 26Q34 19 42 19H58Q66 19 69 26L78 46Q87 49 87 58V70Q87 76 81 76H19Q13 76 13 70V58Q13 49 22 46Z" ${P('m')}/><path d="M36 27Q37 25 40 25H60Q63 25 64 27L72 45H28Z" ${P('h')}/>
+    <g class="m-blink"><path d="M21 56Q31 54 36 61Q25 65 21 56Z" ${P('a:green')}/><path d="M79 56Q69 54 64 61Q75 65 79 56Z" ${P('a:green')}/></g><path d="M40 68H60" ${P('gs')}/>`,
+  'ev-charger': (P) => `<path d="${rr(13, 11, 43, 66, 10)}" ${P('m')}/><path class="m-pulse" ${at(34.5, 34)} d="M39 20L25 37h8l-3 12 14-18h-8z" ${P('a:blue')}/><path d="${rr(26, 55, 17, 13, 3)}" ${P('h')}/>
+    <path d="M34.500 68V78Q34.500 89 48 89H62Q75 89 75 76V52" ${P('al:blue', 6)}/><path class="m-flow" d="M34.500 68V78Q34.500 89 48 89H62Q75 89 75 76V52" style="fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:3 12"/>
+    <path d="M66 29Q66 23 73 24L82 28Q87 31 87 36V47Q87 52 82 52H71Q66 52 66 47Z" ${P('m')}/>`,
+  pool: (P, o) => `<path d="${rr(8, 45, 84, 43, 21)}" ${P('m')}/>${o.line ? '' : `<path d="${rr(16, 52, 68, 29, 14)}" ${P('a:blue')}/>`}<clipPath id="${o.n}c"><path d="${rr(17, 53, 66, 27, 13)}"/></clipPath>
+    <g clip-path="url(#${o.n}c)">${[[63, ''], [73, ' back']].map(([y, b]) => `<path class="m-wave${b}" d="M-20 ${y}q6-5 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0" ${o.line ? P('al:blue', 4.5) : 'style="fill:none;stroke:#e8f4ff;stroke-width:3.6;stroke-linecap:round"'}/>`).join('')}</g>
+    <path d="M55 60V24Q55 15 65 16M72 60V24Q72 15 82 16M55 36H72M55 47H72" ${P('g', 5)}/>`,
+  'heat-pump': (P) => `<path d="${rr(17, 77, 12, 9, 3)}" ${P('s')}/><path d="${rr(71, 77, 12, 9, 3)}" ${P('s')}/><path d="${rr(7, 22, 86, 56, 10)}" ${P('m')}/><path d="${circ(39, 50, 21)}" ${P('h')}/>
+    <g class="m-spin" ${at(39, 50)}>${[0, 90, 180, 270].map((a) => `<path d="M38 48C31 46 27 39 31 35S44 33 44 40Q44 45 40 48Z" transform="rotate(${a} 39 50)" ${P('a:coral')}/>`).join('')}</g><path d="${circ(39, 50, 5)}" ${P('m')}/>${[36, 48, 60].map((y) => `<path d="${rr(69, y, 15, 5, 2.5)}" ${P('s')}/>`).join('')}`,
+  boiler: (P, o) => `<path d="${rr(33, 83, 9, 8, 3)}" ${P('s')}/><path d="${rr(58, 83, 9, 8, 3)}" ${P('s')}/><path d="M25 23Q25 10 50 10T75 23V76Q75 84 67 84H33Q25 84 25 76Z" ${P('m')}/><path class="m-pulse" ${at(50, 33)} d="${drop(50, 32, 1.1)}" ${P('a:blue')}/>
+    <g class="m-flame" ${at(50, 75)}><path d="M52 46C53 55 64 58 64 66A14 11 0 0 1 36 66C36 61 39 58 42 55Q43 58 46 59C46 54 48 50 52 46Z" ${P('a:coral')}/><path d="M50 60C53 65 57 66 57 70A7 5.500 0 0 1 43 70C43 66 48 64 50 60Z" ${P('a:amber')}/></g>`,
+  washer: (P, o) => `<path d="${rr(17, 9, 66, 82, 10)}" ${P('m')}/><path d="M17 30H83" ${P('gs', 3)}/><path class="m-blink" d="${rr(25, 16, 19, 7.500, 3.700)}" ${P('a:blue')}/><path d="${circ(63, 20, 3.600)}" ${P('s')}/><path d="${circ(74, 20, 3.600)}" ${P('s')}/>
+    <path d="${circ(50, 60, 22)}" ${P('h')}/><clipPath id="${o.n}c"><path d="${circ(50, 60, o.line ? 20 : 21)}"/></clipPath><g clip-path="url(#${o.n}c)"><g class="m-rock" ${at(50, 60)}>${o.line ? `<path class="m-wave" d="M-6 61q8-7 16 0t16 0 16 0 16 0 16 0 16 0 16 0" ${P('al:blue')}/>` : `<path class="m-wave" d="M-6 60q8-7 16 0t16 0 16 0 16 0 16 0 16 0 16 0v30H-6z" ${P('a:blue')}/>`}</g></g>`,
+  dryer: (P) => `<path d="${rr(17, 9, 66, 82, 10)}" ${P('m')}/><path d="M17 30H83" ${P('gs', 3)}/><path class="m-blink" d="${rr(25, 16, 19, 7.500, 3.700)}" ${P('a:amber')}/><path d="${circ(63, 20, 3.600)}" ${P('s')}/><path d="${circ(74, 20, 3.600)}" ${P('s')}/>
+    <path d="${circ(50, 60, 22)}" ${P('h')}/>${[[39, 0], [50, .35], [61, .7]].map(([x, d]) => `<path class="m-heat" ${lag(d)} d="M${x} 71q-5-5.500 0-11t0-11" ${P('al:amber', 5)}/>`).join('')}`,
+  dishwasher: (P, o) => `<path d="${rr(14, 9, 72, 82, 9)}" ${P('m')}/><path class="m-blink" d="${rr(22, 16, 19, 7.500, 3.700)}" ${P('a:green')}/><path d="${circ(64, 20, 3.600)}" ${P('s')}/><path d="${circ(75, 20, 3.600)}" ${P('s')}/>
+    <path d="${rr(22, 31, 56, 52, 6)}" ${P('h')}/><path d="${circ(50, 57, 14)}" ${P('m')}/>${o.line ? '' : `<path d="${circ(50, 57, 7.500)}" ${P('s')}/>`}${[[30, 39, 0], [70, 40, .5], [31, 73, 1], [69, 74, .25]].map(([x, y, d]) => `<g class="m-spray" ${at(x, y, d)}><path d="${drop(x, y, .72)}" ${P('a:blue')}/></g>`).join('')}`,
+  ac: (P) => `<path d="${rr(7, 19, 86, 41, 12)}" ${P('m')}/><path d="M19 49H81" ${P('gs', 4.5)}/><path class="m-blink" d="${rr(41, 31, 18, 6, 3)}" ${P('a:blue')}/>${[[30, 0], [50, .35], [70, .7]].map(([x, d]) => `<path class="m-air" ${lag(d)} d="M${x} 68q1 12-9 18" ${P('al:blue', 6.5)}/>`).join('')}`,
+  bulb: (P, o) => `<g class="m-glow">${['M7 39h7', 'M93 39h-7', 'M17 11l5 5', 'M83 11l-5 5', 'M17 66l5-4', 'M83 66l-5-4'].map((d) => `<path d="${d}" ${P('al:amber', 4.5)}/>`).join('')}</g>
+    <path d="M50 8A28 28 0 0 1 67 58Q62 62 62 69H38Q38 62 33 58A28 28 0 0 1 50 8Z" ${P(o.line ? 'al:amber' : 'a:amber')}/><path d="${rr(37, 73, 26, 7, 3.500)}" ${P('m')}/><path d="${rr(40, 84, 20, 7, 3.500)}" ${P('s')}/>`,
+  camera: (P) => `<path d="${rr(80, 52, 10, 36, 5)}" ${P('m')}/><path d="M55 60V66Q55 72 62 72H80" ${P('g')}/><g class="m-pan" ${at(55, 54)}><path d="M11 29Q13 18 25 19L72 24Q84 26 82 38L80 48Q78 58 67 58L23 54Q10 52 10 41Z" ${P('m')}/><path d="${circ(31, 37, 11.500)}" ${P('h')}/><path class="m-rec" d="${circ(31, 37, 5.500)}" ${P('a:coral')}/></g>`,
+  garage: (P, o) => `<path d="M19 45V88H81V45" ${P('g')}/><clipPath id="${o.n}c"><path d="M26 45H74V86H26z"/></clipPath><g clip-path="url(#${o.n}c)"><path d="${rr(36, 70, 28, 11, 4)}" ${P('s')}/><path d="${rr(38, 80, 6, 6, 2)}" ${P('s')}/><path d="${rr(56, 80, 6, 6, 2)}" ${P('s')}/>
+    <g class="m-door">${[47, 56, 65].map((y) => `<path d="${rr(28, y, 44, 6.500, 2)}" ${P('a:amber')}/>`).join('')}</g></g><path d="M9 44L50 13L91 44" ${P('al:blue', 8)}/>`,
+  water: (P, o) => `<path d="${circ(50, 50, 39)}" ${P('m')}/>${[-90, -55, 55, 90].map((a) => `<path d="M50 19v6" transform="rotate(${a} 50 50)" ${P('gs', 4)}/>`).join('')}<path class="m-pulse" ${at(50, 37)} d="${drop(50, 36, 1.4)}" ${P('a:blue')}/>
+    <g class="m-needle" ${at(50, 67)}><path d="M50 67L69 53" ${P('al:blue', 6)}/></g><path d="${circ(50, 67, 6.500)}" ${P(o.line ? 'm' : 'h')}/>`,
+  // coșul întreg ia culoarea de colectare (o.color); săgețile se văd pe orice culoare
+  waste: (P, o) => {
+    const c = o.color, mark = c.light ? '#334155' : '#ffffff';
+    const bin = o.style === 'line' ? `style="fill:none;stroke:${c.hex};stroke-width:5.5;stroke-linejoin:round"`
+      : o.style === 'duo' ? `style="fill:${c.hex};stroke:none"` : `style="fill:url(#${o.n}w);stroke:#fff;stroke-opacity:.4;stroke-width:1.2"`;
+    const ink = o.style === 'line' ? c.hex : mark;
+    const shade = o.style === 'graphite' ? `<defs><linearGradient id="${o.n}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.hex}"/><stop offset="1" style="stop-color:color-mix(in srgb, ${c.hex} 55%, #111827)"/></linearGradient></defs>` : '';
+    return `${shade}<path d="M22 40H78L74 83Q73 90 66 90H34Q27 90 26 83Z" ${bin}/><g class="m-turn slow" ${at(50, 64)}>${[0, 120, 240].map((a) => `<g transform="rotate(${a} 50 64)"><path d="M49 52A12 12 0 0 1 60.400 58" style="fill:none;stroke:${ink};stroke-width:5;stroke-linecap:round"/><path d="M63.800 64L65.400 55L55.400 60.800Z" style="fill:${ink};stroke:none"/></g>`).join('')}</g>
+    <g class="m-lid" ${at(83, 31)}><path d="M40 20V16Q40 11 45 11H55Q60 11 60 16V20" style="fill:none;stroke:${c.hex};stroke-width:5.5;stroke-linecap:round"/><path d="${rr(15, 21, 70, 11, 5)}" ${bin}/></g>`;
+  },
+};
+
+// culorile uzuale la colectarea selectivă; se poate da și un cod propriu (#rrggbb)
+const BINS = { yellow: '#f2c230', blue: '#3b82f6', green: '#2fa86e', brown: '#a8714a', black: '#6b7280', red: '#e5533d', white: '#e2e8f0' };
+function binColor(v) {
+  const hex = BINS[v] || (/^#[0-9a-f]{6}$/i.test(v || '') ? v : BINS.green), n = parseInt(hex.slice(1), 16);
+  return { hex, light: (n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 175 };   // pe culori deschise săgețile sunt închise
+}
+const lg = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+// un element cu două atribute `style` (întârzierea animației + culoarea) le păstrează doar pe primele: le unim
+const merge = (m) => m.replace(/style="([^"]*)"([^<>]*?)\sstyle="([^"]*)"/g, 'style="$1;$3"$2');
+function draw(name, style, uid, color) {
+  const n = `f${uid}${style[0]}`;
+  const defs = style === 'graphite' ? `<defs>${lg(n + 'm', '#b9c4d4', '#56627a')}${lg(n + 's', '#8b96aa', '#3a445a')}${lg(n + 'h', '#18202f', '#2c374c')}</defs>` : '';
+  return `<svg class="ccup flat s-${style} p-${name}" viewBox="4 4 92 92" aria-hidden="true">${defs}${merge(ART[name](painter(style, n), { line: style === 'line', n, style, color: binColor(color) }))}</svg>`;
+}
+
+const LABELS = { grid: () => t('Rețea'), solar: () => t('Solar'), home: () => t('Casă'), battery: () => t('Baterie'), car: () => t('Mașină'), 'ev-charger': () => t('Încărcător auto'), pool: () => t('Piscină'), 'heat-pump': () => t('Pompă de căldură'), boiler: () => t('Boiler'), washer: () => t('Mașină de spălat'), dryer: () => t('Uscător'), dishwasher: () => t('Mașină de vase'), ac: () => t('Aer condiționat'), bulb: () => t('Bec'), camera: () => t('Cameră'), garage: () => t('Garaj'), water: () => t('Apă'), waste: () => t('Gunoi') };
+const PICTURE_NAMES = Object.keys(ART);
+const BIN_COLORS = Object.keys(BINS);
+const pictureLabel = (name) => (LABELS[name] ? LABELS[name]() : name);
+const pictureStyleLabel = (s) => ({ duo: t('Duoton'), line: t('Linie'), graphite: t('Grafit') })[s] || s;
+const binColorLabel = (c) => ({ yellow: t('Galben (plastic, metal)'), blue: t('Albastru (hârtie)'), green: t('Verde (sticlă)'), brown: t('Maro (bio)'), black: t('Gri (rezidual)'), red: t('Roșu (periculos)'), white: t('Alb (sticlă albă)') })[c] || c;
+const isBinColor = (c) => typeof c === 'string' && (Object.prototype.hasOwnProperty.call(BINS, c) || /^#[0-9a-f]{6}$/i.test(c));
+/** SVG-ul pozei; `uid` deosebește degradeurile când aceeași poză apare de mai multe ori pe un card; `color` contează doar la coș. */
+function pictureSvg(name, uid, style, color) {
+  return Object.prototype.hasOwnProperty.call(ART, name) ? draw(name, PICTURE_STYLES.includes(style) ? style : 'duo', uid, color) : '';
+}
+
+return { PICTURE_STYLES, PICTURE_NAMES, BIN_COLORS, pictureLabel, pictureStyleLabel, binColorLabel, isBinColor, pictureSvg };
+})();
+
 __m["render"] = (() => {
 // src/render.mjs — șabloane HTML (șiruri) și patchNodes. Funcții PURE: nu ating DOM-ul, nu au efecte.
 // Tot ce vine din config/entități trece prin esc().
@@ -3109,6 +3513,7 @@ const { t, intlLocale, getLang, decSep } = __m["i18n"];
 const { str } = __m["config"];
 const { stateOf, secondaryText, formatNumber } = __m["state"];
 const { iconSvg, iconAnim, iconKey, DEFAULT_ANIM } = __m["icons"];
+const { PICTURE_NAMES, PICTURE_STYLES, pictureSvg, isBinColor } = __m["pictures"];
 const { colorVars } = __m["presets"];
 // obiectele și NaN (un titlu / nume scris greșit în YAML) nu mai apar ca „[object Object]” / „NaN” pe ecran
 const esc = (v) => String(v === null || v === undefined || (typeof v === 'number' && Number.isNaN(v)) || (typeof v === 'object' && !Array.isArray(v)) ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -3431,7 +3836,7 @@ function renderChips(config, hass, opts = {}) {
 function normalizeHeader(h) {
   const src = h && typeof h === 'object' ? h : {};
   const warnings = [];
-  const values = (Array.isArray(src.values) ? src.values : []).slice(0, 3).map((v, i) => {
+  const values = (Array.isArray(src.values) ? src.values : []).slice(0, 6).map((v, i) => {
     const o = typeof v === 'string' ? { entity: v } : { ...v };
     if (!o.entity || !/^[a-z_]+\.[a-z0-9_]+$/.test(o.entity)) { warnings.push(t('Valoarea #{n}: entity_id lipsă sau invalid.', { n: i + 1 })); return null; }
     if (o.color === true) o.color = 'on'; // YAML: `color: on` fără ghilimele devine boolean true
@@ -3443,9 +3848,21 @@ function normalizeHeader(h) {
       if (v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)) rt[k] = v;
     }
     o.runtimeCfg = rt.load || (Array.isArray(rt.load_entities) && rt.load_entities.length) ? rt : null;
+    // imagine în loc de iconiță: `show_picture: true` (imaginea entității) sau `picture: /local/x.png`; doar adrese din HA
+    o.builtin = '';
+    if (typeof o.picture === 'string' && o.picture.startsWith('ccu:')) {   // poză inclusă în card: `picture: ccu:washer`
+      if (PICTURE_NAMES.includes(o.picture.slice(4))) o.builtin = o.picture.slice(4);
+      else { warnings.push(t('Valoarea #{n}: poza „{p}” nu există în card — ignorată.', { n: i + 1, p: o.picture })); delete o.picture; }
+    } else if (o.picture !== undefined && o.picture !== '' && !safePicture(o.picture)) { warnings.push(t('Valoarea #{n}: „picture” trebuie să fie o adresă din HA, care începe cu / — ignorată.', { n: i + 1 })); delete o.picture; }
+    o.usePicture = o.show_picture !== false && (o.show_picture === true || !!o.picture);
+    if (o.active_entity && !/^[a-z_]+\.[a-z0-9_]+$/.test(o.active_entity)) { warnings.push(t('Valoarea #{n}: „active_entity” invalid — ignorat.', { n: i + 1 })); delete o.active_entity; }
+    if (o.picture_style && !PICTURE_STYLES.includes(o.picture_style)) { warnings.push(t('Valoarea #{n}: stil de poză necunoscut „{s}” — ignorat.', { n: i + 1, s: o.picture_style })); delete o.picture_style; }
+    if (o.picture_color && !isBinColor(o.picture_color)) { warnings.push(t('Valoarea #{n}: culoare de coș necunoscută „{c}” — ignorată.', { n: i + 1, c: o.picture_color })); delete o.picture_color; }
+    // `sub_entity`: al doilea rând sub valoare, din alt senzor (ex. kWh de azi); `sub_label` = text după el
+    if (o.sub_entity && !/^[a-z_]+\.[a-z0-9_]+$/.test(o.sub_entity)) { warnings.push(t('Valoarea #{n}: „sub_entity” invalid — ignorat.', { n: i + 1 })); delete o.sub_entity; }
     return o;
   }).filter(Boolean);
-  if (Array.isArray(src.values) && src.values.length > 3) warnings.push(t('Header: maximum 3 valori; restul sunt ignorate.'));
+  if (Array.isArray(src.values) && src.values.length > 6) warnings.push(t('Header: maximum 6 valori; restul sunt ignorate.'));
   // `right`: în locul ceasului, o valoare (ex. temperatura exterioară): { entity, attribute?, label?, unit?, decimals? }.
   let right = null;
   if (src.right) {
@@ -3453,7 +3870,32 @@ function normalizeHeader(h) {
     if (!r.entity || !/^[a-z_]+\.[a-z0-9_]+$/.test(r.entity)) warnings.push(t('Header: `right` are entity_id lipsă sau invalid — se arată ceasul.'));
     else right = r;
   }
-  return { header: { icon: src.icon || 'home', values, right, clock: right ? false : src.clock !== false, auto_kw: src.auto_kw !== false, tap_action: src.tap_action }, warnings };
+  const style = PICTURE_STYLES.includes(src.picture_style) ? src.picture_style : '';
+  if (src.picture_style && !style) warnings.push(t('Header: `picture_style` necunoscut (folosește {l}).', { l: PICTURE_STYLES.join(' / ') }));
+  return { header: { icon: src.icon || 'home', picture_style: style || 'duo', values, right, clock: right ? false : src.clock !== false, auto_kw: src.auto_kw !== false, tap_action: src.tap_action }, warnings };
+}
+
+const ACTIVE_STATES = ['on', 'open', 'opening', 'closing', 'cleaning', 'running', 'heating', 'cooling', 'heat', 'cool', 'playing', 'charging', 'washing', 'drying', 'recording', 'streaming', 'mowing'];
+
+/**
+ * Se mișcă poza? `picture_static` = niciodată, `animate_always` = mereu; altfel doar când aparatul e activ:
+ * după `active_entity` sau după valoare (peste 10 W / 0,01 kW / 0,1 A, ori stare „pornit”). La baterie cu `runtime_power`: cât se încarcă.
+ */
+function pictureActive(v, hass) {
+  if (v.picture_static === true) return false;
+  if (v.animate_always === true) return true;
+  const rc = v.runtimeCfg;
+  if (!v.active_entity && rc && rc.power) {
+    const p = hass?.states?.[rc.power], n = Number(p?.state), k = p?.attributes?.unit_of_measurement === 'kW' ? 1000 : 1;
+    return Number.isFinite(n) && n * k * (rc.power_invert === true || rc.power_invert === 'true' ? -1 : 1) < -10;
+  }
+  const s = hass?.states?.[v.active_entity || v.entity];
+  if (!s) return false;
+  const n = Number(s.state);
+  if (s.state === '' || !Number.isFinite(n)) return ACTIVE_STATES.includes(String(s.state).toLowerCase());
+  const min = { W: 10, kW: 0.01, A: 0.1 }[s.attributes?.unit_of_measurement];
+  if (min !== undefined) return Math.abs(n) > min;
+  return !!v.active_entity && n > 0;   // alte numere (%, zile, litri) mișcă poza doar dacă senzorul e ales anume
 }
 
 function headerValue(v, hass, autoKw) {
@@ -3483,17 +3925,26 @@ function renderHeader(config, hass, now, opts = {}) {
   const h = config.header || normalizeHeader(config).header;
   const vals = h.values.map((v, i) => {
     const t = esc(headerValue(v, hass, h.auto_kw));
-    const ico = v.icon ? `<span class="ccu-ico${v.color ? ` c-${v.color}` : ''}">${iconSvg(v.icon)}</span>` : '';
+    // imaginea (cea scrisă, altfel a entității); dacă nu există, rămâne iconița
+    const pic = v.usePicture ? safePicture(v.picture) || safePicture(hass?.states?.[v.entity]?.attributes?.entity_picture) : '';
+    const ico = v.usePicture && v.builtin ? `<span class="ccu-ico pic flat"${pictureActive(v, hass) ? ' data-run="1"' : ''}>${pictureSvg(v.builtin, i, v.picture_style || h.picture_style, v.picture_color)}</span>` : pic ? `<span class="ccu-ico pic${v.picture_square === true ? ' sq' : ''}"><img src="${esc(pic)}" alt="" loading="lazy"></span>` : v.icon ? `<span class="ccu-ico${v.color ? ` c-${v.color}` : ''}">${iconSvg(v.icon)}</span>` : '';
     // cu etichetă: valoare sus, etichetă mică dedesubt; textul de autonomie (opts.subs) ia locul etichetei
     const sub = opts.subs && opts.subs[i], lab = (Array.isArray(sub) ? sub.join('') : sub) || v.label;   // autonomia / „plin în” (`rt`) rămâne vizibilă și pe telefon; etichetele obișnuite se ascund acolo
-    if (lab) return `<span class="has-label">${ico}<span class="tx"><b${!v.icon && v.color ? ` class="c-${v.color}"` : ''}>${t}</b>${Array.isArray(sub) ? sub.map((x) => `<small class="rt">${esc(x)}</small>`).join('') : `<small${sub ? ' class="rt"' : ''}>${esc(lab)}</small>`}</span></span>`;
-    if (v.icon) return `<span>${ico}${t}</span>`;
+    // prioritate sub valoare: autonomia, apoi al doilea rând din `sub_entity`, apoi eticheta
+    if (v.sub_entity && !(Array.isArray(sub) ? sub.length : sub)) {
+      const second = esc(headerValue({ entity: v.sub_entity }, hass, h.auto_kw));
+      return `<span class="has-label">${ico}<span class="tx has-sub"><b${!ico && v.color ? ` class="c-${v.color}"` : ''}>${t}</b><small class="sub">${second}${v.sub_label ? `<i> ${esc(v.sub_label)}</i>` : ''}</small></span></span>`;
+    }
+    const below = sub && h.values.some((x) => x.sub_entity) ? ' has-sub' : '';   // lângă un al doilea rând din senzor, autonomia stă tot sub valoare (și în stilul „bar”)
+    if (lab) return `<span class="has-label">${ico}<span class="tx${below}"><b${!ico && v.color ? ` class="c-${v.color}"` : ''}>${t}</b>${Array.isArray(sub) ? sub.map((x) => `<small class="rt">${esc(x)}</small>`).join('') : `<small${sub ? ' class="rt"' : ''}>${esc(lab)}</small>`}</span></span>`;
+    if (ico) return `<span>${ico}${t}</span>`;
     return `<span${v.color ? ` class="c-${v.color}"` : ''}>${t}</span>`;
   }).join('');
   let clock = '';
   if (h.right) clock = `<span class="clock right">${esc(rightValue(h.right, hass))}${h.right.label ? `<small>${esc(h.right.label)}</small>` : ''}</span>`;
   else if (h.clock && now) { const c = formatClock(now); clock = `<span class="clock"><span class="ccu-ico ck" aria-hidden="true">${iconSvg('clock')}</span>${c.time}<small>${esc(c.date)}</small></span>`; }
-  return `<div class="ccu-head" data-id="header"><span class="ccu-ico">${iconSvg(h.icon)}</span><span class="vals">${vals}</span>${clock}</div>${notes(opts.warnings)}`;
+  const n = h.values.length, size = n > 3 ? ` four${n > 4 ? ` many n${n}` : ''}` : h.values.some((x) => x.sub_entity) ? ' subs' : '';   // 4: pe un rând; 5–6: un rând pe card lat, altfel 3 pe rând
+  return `<div class="ccu-head${size}" data-id="header"><span class="ccu-ico">${iconSvg(h.icon)}</span><span class="vals">${vals}</span>${clock}</div>${notes(opts.warnings)}`;
 }
 
 /** Normalizează meniul jos: items = [{ icon, label, path }] (path = adresă completă ce începe cu '/'). */
@@ -3644,7 +4095,7 @@ function patchNodes(o, n) {
   return true;
 }
 
-return { esc, formatClock, defaultTap, entityModel, sparkPath, waveModel, renderButton, renderChip, renderButtons, visibleChips, normalizeWaste, wasteModel, renderChips, normalizeHeader, renderHeader, normalizeNav, navPath, holdTarget, renderNav, safePicture, normalizePeople, renderPeople, patchNodes };
+return { esc, formatClock, defaultTap, entityModel, sparkPath, waveModel, renderButton, renderChip, renderButtons, visibleChips, normalizeWaste, wasteModel, renderChips, normalizeHeader, pictureActive, renderHeader, normalizeNav, navPath, holdTarget, renderNav, safePicture, normalizePeople, renderPeople, patchNodes };
 })();
 
 __m["graph-data"] = (() => {
@@ -4676,7 +5127,7 @@ function renderBattery(config, m, opts = {}) {
     : (config.show_title === false ? '' : `<div class="ccu-bat-head"><span class="ccu-ico">${iconSvg('battery')}</span><span>${esc(config.title)}</span></div>`);   // show_title: false = fără titlu „Baterie” + iconiță
   const body = `<div class="ccu-bat-body"><div class="ccu-bat-shell" data-state="${m.state}"><div class="fill" style="width:${pct}%;background:linear-gradient(180deg,${c0},${c1})"></div><span class="pct">${esc(m.socText)}</span></div>`
     + `<div class="ccu-bat-info"><span class="e">${esc(m.energyText)}</span>${m.charging ? `<span class="a ch"><i>${t('Plin în')}</i><b>${esc(m.fullText)}</b></span>` : ''}${!m.charging || config.runtime_while_charging ? `<span class="a"><i>${m.charging ? t('Autonomie la consum') : t('Autonomie')}</i><b>${esc(m.autonomyText)}</b></span>` : ''}</div></div>`;
-  const slider = `<div class="ccu-bat-slider"><div class="tr"><div class="fl" style="width:${pct}%"></div></div>${mk}</div>`;
+  const slider = `<div class="ccu-bat-slider${m.backup ? ' two' : ''}"><div class="tr"><div class="fl" style="width:${pct}%"></div></div>${mk}</div>`;
   const notes = opts.warnings && opts.warnings.length ? `<div class="ccu-note">${opts.warnings.slice(0, 3).map(esc).join('<br>')}</div>` : '';
   return `<div class="ccu-card panel ccu-bat" data-state="${m.state}"${m.charging ? ' data-charging="1"' : ''} data-id="0" data-entity="${esc(config.soc)}">${head}${body}${slider}${notes}</div>`;
 }
@@ -5570,6 +6021,7 @@ __m["editor"] = (() => {
 // src/editor.mjs — editorul vizual al cardurilor (fără YAML). Folosește componentele HA (`ha-form`, selectoare de entități, de iconițe).
 // Partea pură (conversii de config, detectare automată) e exportată și testată în Node; clasele DOM se creează doar în browser, prin defineEditors().
 const { t, setLang } = __m["i18n"];
+const { PICTURE_NAMES, PICTURE_STYLES, BIN_COLORS, pictureLabel, pictureStyleLabel, binColorLabel } = __m["pictures"];
 const { discoverBatteries } = __m["energy"];
 const { PRESET_NAMES } = __m["presets"];
 // ---------- logică pură ----------
@@ -5792,10 +6244,12 @@ function defineEditors() {
     _fields(path, title, hint, schema, labels, helpers, opts) {
       // `schema` poate fi o funcție (config-ul curent → schema): câmpurile apar în funcție de o alegere (ex. sursa capacității). Atunci `opts.keys` = toate cheile posibile.
       const o = opts || {}, sch = typeof schema === 'function' ? schema(this._obj(path)) : schema, keys = o.keys || names(sch), keepFalse = new Set(o.defTrue || []);
-      const data = { ...(o.infer ? o.infer(this._obj(path)) : {}), ...pick(this._obj(path), keys) };
+      // o opțiune „implicit da” care lipsește din config se arată bifată; cât rămâne bifată, nu o scriem
+      const inferred = o.infer ? o.infer(this._obj(path)) : {}, plain = [...keepFalse].filter((k) => !(k in inferred));
+      const data = { ...Object.fromEntries(plain.map((k) => [k, true])), ...inferred, ...pick(this._obj(path), keys) };
       const form = this._form(sch, data, labels, (v, prev) => {
         const changed = (o.redraw || []).some((k) => v[k] !== (prev || {})[k]);
-        for (const k of keys) this._set(path, k, v[k], keepFalse.has(k));
+        for (const k of keys) { if (v[k] === true && plain.includes(k) && this._obj(path)[k] === undefined) continue; this._set(path, k, v[k], keepFalse.has(k)); }
         if (changed) { if (o.after) o.after(this._obj(path, true), v, prev); this._emit(); this._draw(); }
       }, helpers);
       const body = [hint ? h('p', { class: 'hint', text: hint }) : null, form];
@@ -5848,7 +6302,7 @@ function defineEditors() {
      */
     _items(key, o) {
       const forms = o.forms, ready = o.ready || ((x) => !!(x && x.entity));
-      const rowBuilder = (item, i, onChange) => [...forms.map((fm) => {
+      const rowBuilder = (item, i, onChange) => [...forms.filter((fm) => !fm.when || fm.when(item)).map((fm) => {   // `when` = formularul apare doar la anumite rânduri
         const sch = typeof fm.schema === 'function' ? fm.schema(item) : fm.schema;   // funcție = câmpuri în funcție de rând (ex. sursa capacității)
         const ks = fm.keys || names(sch), keep = new Set(fm.defTrue || []);
         const f = this._form(sch, { ...(fm.defaults || {}), ...(fm.infer ? fm.infer(item) : {}), ...pick(item, ks) }, fm.labels, (v, prev) => {
@@ -6027,8 +6481,30 @@ function defineEditors() {
     _body() {
       return [
         this._fields(['header'], t('Antet'), '', [grid({ name: 'icon', selector: ICON }, { name: 'clock', selector: BOOL })], { icon: t('Iconiță'), clock: t('Arată ceasul') }, null, { defTrue: ['clock'] }),
-        this._items('values', { path: ['header'], title: t('Valori'), hint: t('Maximum 3 valori în antet.'), max: 3, addLabel: t('Adaugă valoare'), rowLabel: t('Valoare'), compact: false,
+        this._optional(['header'], t('Alege stilul pozelor'), t('Pentru pozele incluse în card. Implicit: duoton.'), [{ name: 'picture_style', selector: SEL(PICTURE_STYLES.map((s) => ({ value: s, label: pictureStyleLabel(s) }))) }], { picture_style: t('Stilul pozelor') }, null, { picture_style: 'duo' }),
+        this._items('values', { path: ['header'], title: t('Valori'), hint: t('Maximum 6 valori în antet.'), max: 6, addLabel: t('Adaugă valoare'), rowLabel: t('Valoare'), compact: false,
           forms: [{ schema: [{ name: 'entity', selector: SENSOR() }, grid({ name: 'label', selector: TXT }, { name: 'icon', selector: ICON }), { name: 'color', selector: SEL(['accent', 'on', 'ok', 'alert']) }], labels: { entity: t('Senzor'), label: t('Etichetă'), icon: t('Iconiță'), color: t('Culoare') } },
+            { keys: ['show_picture', 'picture', 'picture_square', 'picture_static', 'animate_always', 'active_entity'], redraw: ['show_picture', 'picture'], infer: (item) => ({ show_picture: item.show_picture === true || (!!item.picture && item.show_picture !== false) }),
+              after: (item, v) => {
+                if (!v.show_picture) for (const k of ['show_picture', 'picture', 'picture_square', 'picture_static', 'animate_always', 'active_entity']) delete item[k];
+                if (!v.show_picture || !String(item.picture || '').startsWith('ccu:')) for (const k of ['picture_static', 'animate_always', 'active_entity', 'picture_style', 'picture_color']) delete item[k];   // animația, stilul și culoarea există doar la pozele din card
+                else { delete item.picture_square; if (item.picture !== 'ccu:waste') delete item.picture_color; }
+              },
+              schema: (item) => {
+                const on = item.show_picture === true || (item.picture !== undefined && item.show_picture !== false), builtin = String(item.picture || '').startsWith('ccu:');
+                const pictures = { select: { mode: 'dropdown', custom_value: true, options: PICTURE_NAMES.map((n) => ({ value: 'ccu:' + n, label: pictureLabel(n) })) } };
+                return [{ name: 'show_picture', selector: BOOL }, ...(on ? [{ name: 'picture', selector: pictures }, ...(builtin ? [] : [{ name: 'picture_square', selector: BOOL }])] : []),
+                  ...(on && builtin ? [grid({ name: 'picture_static', selector: BOOL }, { name: 'animate_always', selector: BOOL }), { name: 'active_entity', selector: ENT() }] : [])];
+              },
+              labels: { show_picture: t('Arată imagine în loc de iconiță'), picture: t('Poză din card sau adresă (opțional)'), picture_square: t('Imagine pătrată (în loc de rotundă)'), picture_static: t('Poză fixă (fără animație)'), animate_always: t('Animează mereu'), active_entity: t('Animează după alt senzor (opțional)') },
+              helpers: { show_picture: t('Imaginea entității. Dacă nu are, rămâne iconița.'), picture: t('Alege o poză animată sau scrie o adresă, ex. /local/solar.png. Gol = imaginea entității.'), active_entity: t('Gol = valoarea de mai sus: peste 10 W sau pornit.') } },
+            { toggle: t('Alt stil pentru poza aceasta'), when: (item) => item.show_picture !== false && String(item.picture || '').startsWith('ccu:'), keys: ['picture_style'],
+              schema: () => [{ name: 'picture_style', selector: SEL(PICTURE_STYLES.map((s) => ({ value: s, label: pictureStyleLabel(s) }))) }], labels: { picture_style: t('Stilul pozei') } },
+            { toggle: t('Alege culoarea coșului'), when: (item) => item.show_picture !== false && item.picture === 'ccu:waste', keys: ['picture_color'],
+              schema: () => [{ name: 'picture_color', selector: { select: { mode: 'dropdown', custom_value: true, options: BIN_COLORS.map((c) => ({ value: c, label: binColorLabel(c) })) } } }], labels: { picture_color: t('Culoarea coșului') }, helpers: { picture_color: t('Alege o culoare sau scrie un cod, ex. #8e44ad.') } },
+            { toggle: t('Arată un al doilea rând din alt senzor'), schema: [{ name: 'sub_entity', selector: SENSOR() }, { name: 'sub_label', selector: TXT }],
+              labels: { sub_entity: t('Senzor pentru rândul de jos'), sub_label: t('Text după valoare (opțional)') },
+              helpers: { sub_entity: t('Ex. energia de azi (kWh). Ține locul etichetei.'), sub_label: t('Ex. „azi”. Pe telefon se ascunde.') } },
             { toggle: t('Arată autonomia sub valoare (pentru procentul bateriei)'), keys: ['runtime_load', 'runtime_load_entities', ...capacityKeys('runtime_'), 'runtime_grid_present', 'runtime_reserve_pct', 'runtime_shutdown_pct', 'runtime_power', 'runtime_charge_eta', 'runtime_while_charging'],
               infer: (item) => ({ runtime_capacity_source: capacitySourceOf(item, 'runtime_') }), redraw: ['runtime_capacity_source'], after: (item, v) => pruneCapacity(item, v.runtime_capacity_source, 'runtime_'),
               schema: (item) => [{ name: 'runtime_load', selector: SENSOR() }, { name: 'runtime_load_entities', selector: SENSOR({ multiple: true }) }, ...capacitySchema(capacitySourceOf(item, 'runtime_'), 'runtime_'), { name: 'runtime_grid_present', selector: ENT({ domain: 'binary_sensor' }) }, grid({ name: 'runtime_reserve_pct', selector: NUM(0, 100) }, { name: 'runtime_shutdown_pct', selector: NUM(0, 100) }), { name: 'runtime_power', selector: SENSOR() }, { name: 'runtime_charge_eta', selector: SEL([{ value: 'avg', label: t('Media ultimelor 10 minute') }, { value: 'now', label: t('Puterea de acum') }]) }, { name: 'runtime_while_charging', selector: BOOL }], defaults: { runtime_charge_eta: 'avg' },
@@ -6810,7 +7286,7 @@ class CcuHeaderCard extends CcuBase {
   _entityIds() {
     const h = this._config.header;
     const rt = h.values.flatMap((v) => (v.runtimeCfg ? [v.runtimeCfg.load, v.runtimeCfg.capacity_entity, v.runtimeCfg.capacity_ah_entity, v.runtimeCfg.grid_present, v.runtimeCfg.power].concat(v.runtimeCfg.load_entities || []).filter(Boolean) : []));
-    return h.values.map((v) => v.entity).concat(h.right ? [h.right.entity] : [], rt);
+    return h.values.map((v) => v.entity).concat(h.values.flatMap((v) => [v.sub_entity, v.active_entity]).filter(Boolean), h.right ? [h.right.entity] : [], rt);
   }
   _hasClock() { return !!(this._config && this._config.header.clock); }
   _html(now) {

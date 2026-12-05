@@ -25,9 +25,19 @@ Every card can be configured **from the Home Assistant UI** (no YAML needed), sp
 | `ccu-weather-card` | Values from *your* weather station, daily forecast and an animated scene (rain, snow, sleet, wind, storm, fog) |
 | `ccu-people-card` | Who is home, as chips or large “family” avatars |
 | `ccu-vehicle-card` | Vehicle documents and service: insurance, inspection, road tax, service and oil by kilometres, with editable dates and alerts |
-| `ccu-header-card` | One-line header: icon, up to 3 values (with the battery runtime under the percentage), clock or an outdoor value |
+| `ccu-header-card` | One-line header: icon, up to 6 values (with a second line from another sensor, or the battery runtime under the percentage), clock or an outdoor value |
 | `ccu-nav-card` | Bottom navigation for tablet and phone: different pages and buttons per device, long press, badges, conditional buttons, sticky |
 | `ccu-title-card` | Section title with icon and subtitle |
+
+## What’s new in 0.11.0
+
+<img src="https://raw.githubusercontent.com/AdrianTIonut/ha-calm-modern-ui/main/docs/img/header-pictures.png" width="726" alt="header with the three picture styles and the sorting bins (invented demo data)">
+
+- **Header with up to 6 values** (was 3), arranged by the card width, and a **second line from another sensor** on each value.
+- **Pictures instead of icons:** 18 built-in animated pictures in 3 styles (`duo`, `line`, `graphite`), a waste bin in sorting colours, the entity picture or your own file. See [Pictures in the header](#pictures-in-the-header-new-in-0110).
+- **Battery card:** the space at the bottom now matches the top.
+- **Visual editor:** options that are on by default now show as ticked.
+- Headers with up to 3 values look as before without the new options. Details in [CHANGELOG.md](CHANGELOG.md).
 
 ## What’s new in 0.10.0
 
@@ -655,7 +665,7 @@ people: [person.ana, person.maria]
 type: custom:ccu-header-card
 header:
   icon: home
-  values:                       # up to 3
+  values:                       # up to 6 (3 up to version 0.10.0)
     - { entity: sensor.consumption, icon: bolt, color: accent, label: Load }
   right: { entity: weather.home, attribute: temperature, label: outside }   # replaces the clock
 ```
@@ -679,6 +689,66 @@ header:
 ```
 
 In the visual editor this is the *Show the runtime under the value* checkbox on each value.
+
+**Up to 6 values and a second line** *(new in 0.11.0)*. The header takes up to 6 values, shows only the ones you configure, and each one can show a second line read from **its own sensor**, for example today’s energy under the current power:
+
+```yaml
+type: custom:ccu-header-card
+header:
+  icon: bolt
+  values:
+    - { entity: sensor.grid_power, icon: mdi:transmission-tower, color: accent, sub_entity: sensor.grid_import_today, sub_label: today }
+    - { entity: sensor.solar_power, icon: mdi:solar-power, color: on, sub_entity: sensor.solar_energy_today, sub_label: today }
+    - { entity: sensor.house_power, icon: mdi:home, color: accent, sub_entity: sensor.house_energy_today, sub_label: today }
+    - entity: sensor.battery_soc
+      icon: battery
+      color: ok
+      runtime_load: sensor.house_power
+      runtime_capacity_kwh: 10
+```
+
+- `sub_entity` takes the place of `label`; the battery runtime, when configured on the same value, wins over it. `sub_label` is an optional text after the second value; it is hidden on narrow cards.
+- With 4 values, a card narrower than about 760 px hides the header icon. Below 600 px (700 px with the `bar` effect) all four stay **on one row with the icon above the value**, and the clock or the `right` value is hidden.
+- With 4–6 values the free space is shared equally between them. On a card wider than 700 px all 6 fit on one row (5 above 620 px; with the `bar` effect above 1000 / 860 px). On a phone up to **5 stay on one row** (3 + 2 below 330 px) and 6 show as 3 + 3, with the icon or picture above the value. The `sub_label` text is the first to hide when space gets tight.
+- In the visual editor: the *Show a second line from another sensor* checkbox on each value.
+
+### Pictures in the header *(new in 0.11.0)*
+
+<img src="https://raw.githubusercontent.com/AdrianTIonut/ha-calm-modern-ui/main/docs/img/header-pictures.png" width="726" alt="header with the three picture styles and the sorting bins (invented demo data)">
+
+Each header value can show a picture instead of its icon: one of the card’s animated pictures, the entity picture, or your own file.
+
+```yaml
+type: custom:ccu-header-card
+header:
+  picture_style: duo          # duo (default) | line | graphite, for the whole header
+  values:
+    - { entity: sensor.grid_power, picture: "ccu:grid", sub_entity: sensor.grid_import_today }
+    - { entity: sensor.washer_power, picture: "ccu:washer", picture_style: line }     # another style on this value only
+    - { entity: sensor.garage_power, picture: "ccu:garage", active_entity: cover.garage_door }   # moves while the door is open or moving
+    - { entity: sensor.next_paper_collection, picture: "ccu:waste", picture_color: blue }
+    - { entity: person.alex, show_picture: true, picture_square: true }               # the entity picture
+    - { entity: sensor.pool_power, picture: /local/pool.png }                         # your own file
+```
+
+**Built-in animated pictures** (`picture: ccu:name`) are drawn by the card, so there is nothing to copy. They have no tile and their colours follow the theme.
+
+| | | |
+|---|---|---|
+| `grid` | `solar` | `home` |
+| `battery` | `car` | `ev-charger` |
+| `pool` | `heat-pump` | `boiler` |
+| `washer` | `dryer` | `dishwasher` |
+| `ac` | `bulb` | `camera` |
+| `garage` | `water` | `waste` |
+
+- **Style:** `picture_style: duo` (duotone, default), `line` or `graphite`, on `header:` and optionally on one value.
+- **Sorting bins:** on `ccu:waste`, `picture_color: yellow | blue | green | brown | black | red | white`, or your own `#rrggbb`.
+- **Motion:** a picture moves only while its device is active: the value above 10 W (0.01 kW, 0.1 A) or an “on” state. `active_entity:` lets another sensor decide; a battery with `runtime_power` moves while charging. `animate_always: true` always moves, `picture_static: true` never. The card’s `motion` / `animations` settings and “reduce motion” apply; on a phone the default is a short, calm motion (`motion: full` keeps it running).
+
+**Your own pictures:** `show_picture: true` uses the entity picture (`entity_picture`), `picture: /local/solar.png` uses your file (it turns the option on by itself). Only addresses inside Home Assistant (starting with `/`) are loaded; without a picture the icon stays. They are round, or square with `picture_square: true`.
+
+In the visual editor, on each value: *Show a picture instead of the icon*, then the picture list; *Choose the picture style* (whole header), *Another style for this picture* and *Choose the bin colour*.
 
 ```yaml
 type: custom:ccu-nav-card

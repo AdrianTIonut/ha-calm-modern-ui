@@ -1,6 +1,7 @@
 // src/editor.mjs — editorul vizual al cardurilor (fără YAML). Folosește componentele HA (`ha-form`, selectoare de entități, de iconițe).
 // Partea pură (conversii de config, detectare automată) e exportată și testată în Node; clasele DOM se creează doar în browser, prin defineEditors().
 import { t, setLang } from './i18n.mjs';
+import { PICTURE_NAMES, PICTURE_STYLES, BIN_COLORS, pictureLabel, pictureStyleLabel, binColorLabel } from './pictures.mjs';
 import { discoverBatteries } from './energy.mjs';
 import { PRESET_NAMES } from './presets.mjs';
 
@@ -224,10 +225,12 @@ export function defineEditors() {
     _fields(path, title, hint, schema, labels, helpers, opts) {
       // `schema` poate fi o funcție (config-ul curent → schema): câmpurile apar în funcție de o alegere (ex. sursa capacității). Atunci `opts.keys` = toate cheile posibile.
       const o = opts || {}, sch = typeof schema === 'function' ? schema(this._obj(path)) : schema, keys = o.keys || names(sch), keepFalse = new Set(o.defTrue || []);
-      const data = { ...(o.infer ? o.infer(this._obj(path)) : {}), ...pick(this._obj(path), keys) };
+      // o opțiune „implicit da” care lipsește din config se arată bifată; cât rămâne bifată, nu o scriem
+      const inferred = o.infer ? o.infer(this._obj(path)) : {}, plain = [...keepFalse].filter((k) => !(k in inferred));
+      const data = { ...Object.fromEntries(plain.map((k) => [k, true])), ...inferred, ...pick(this._obj(path), keys) };
       const form = this._form(sch, data, labels, (v, prev) => {
         const changed = (o.redraw || []).some((k) => v[k] !== (prev || {})[k]);
-        for (const k of keys) this._set(path, k, v[k], keepFalse.has(k));
+        for (const k of keys) { if (v[k] === true && plain.includes(k) && this._obj(path)[k] === undefined) continue; this._set(path, k, v[k], keepFalse.has(k)); }
         if (changed) { if (o.after) o.after(this._obj(path, true), v, prev); this._emit(); this._draw(); }
       }, helpers);
       const body = [hint ? h('p', { class: 'hint', text: hint }) : null, form];
@@ -280,7 +283,7 @@ export function defineEditors() {
      */
     _items(key, o) {
       const forms = o.forms, ready = o.ready || ((x) => !!(x && x.entity));
-      const rowBuilder = (item, i, onChange) => [...forms.map((fm) => {
+      const rowBuilder = (item, i, onChange) => [...forms.filter((fm) => !fm.when || fm.when(item)).map((fm) => {   // `when` = formularul apare doar la anumite rânduri
         const sch = typeof fm.schema === 'function' ? fm.schema(item) : fm.schema;   // funcție = câmpuri în funcție de rând (ex. sursa capacității)
         const ks = fm.keys || names(sch), keep = new Set(fm.defTrue || []);
         const f = this._form(sch, { ...(fm.defaults || {}), ...(fm.infer ? fm.infer(item) : {}), ...pick(item, ks) }, fm.labels, (v, prev) => {
@@ -459,8 +462,30 @@ export function defineEditors() {
     _body() {
       return [
         this._fields(['header'], t('Antet'), '', [grid({ name: 'icon', selector: ICON }, { name: 'clock', selector: BOOL })], { icon: t('Iconiță'), clock: t('Arată ceasul') }, null, { defTrue: ['clock'] }),
-        this._items('values', { path: ['header'], title: t('Valori'), hint: t('Maximum 3 valori în antet.'), max: 3, addLabel: t('Adaugă valoare'), rowLabel: t('Valoare'), compact: false,
+        this._optional(['header'], t('Alege stilul pozelor'), t('Pentru pozele incluse în card. Implicit: duoton.'), [{ name: 'picture_style', selector: SEL(PICTURE_STYLES.map((s) => ({ value: s, label: pictureStyleLabel(s) }))) }], { picture_style: t('Stilul pozelor') }, null, { picture_style: 'duo' }),
+        this._items('values', { path: ['header'], title: t('Valori'), hint: t('Maximum 6 valori în antet.'), max: 6, addLabel: t('Adaugă valoare'), rowLabel: t('Valoare'), compact: false,
           forms: [{ schema: [{ name: 'entity', selector: SENSOR() }, grid({ name: 'label', selector: TXT }, { name: 'icon', selector: ICON }), { name: 'color', selector: SEL(['accent', 'on', 'ok', 'alert']) }], labels: { entity: t('Senzor'), label: t('Etichetă'), icon: t('Iconiță'), color: t('Culoare') } },
+            { keys: ['show_picture', 'picture', 'picture_square', 'picture_static', 'animate_always', 'active_entity'], redraw: ['show_picture', 'picture'], infer: (item) => ({ show_picture: item.show_picture === true || (!!item.picture && item.show_picture !== false) }),
+              after: (item, v) => {
+                if (!v.show_picture) for (const k of ['show_picture', 'picture', 'picture_square', 'picture_static', 'animate_always', 'active_entity']) delete item[k];
+                if (!v.show_picture || !String(item.picture || '').startsWith('ccu:')) for (const k of ['picture_static', 'animate_always', 'active_entity', 'picture_style', 'picture_color']) delete item[k];   // animația, stilul și culoarea există doar la pozele din card
+                else { delete item.picture_square; if (item.picture !== 'ccu:waste') delete item.picture_color; }
+              },
+              schema: (item) => {
+                const on = item.show_picture === true || (item.picture !== undefined && item.show_picture !== false), builtin = String(item.picture || '').startsWith('ccu:');
+                const pictures = { select: { mode: 'dropdown', custom_value: true, options: PICTURE_NAMES.map((n) => ({ value: 'ccu:' + n, label: pictureLabel(n) })) } };
+                return [{ name: 'show_picture', selector: BOOL }, ...(on ? [{ name: 'picture', selector: pictures }, ...(builtin ? [] : [{ name: 'picture_square', selector: BOOL }])] : []),
+                  ...(on && builtin ? [grid({ name: 'picture_static', selector: BOOL }, { name: 'animate_always', selector: BOOL }), { name: 'active_entity', selector: ENT() }] : [])];
+              },
+              labels: { show_picture: t('Arată imagine în loc de iconiță'), picture: t('Poză din card sau adresă (opțional)'), picture_square: t('Imagine pătrată (în loc de rotundă)'), picture_static: t('Poză fixă (fără animație)'), animate_always: t('Animează mereu'), active_entity: t('Animează după alt senzor (opțional)') },
+              helpers: { show_picture: t('Imaginea entității. Dacă nu are, rămâne iconița.'), picture: t('Alege o poză animată sau scrie o adresă, ex. /local/solar.png. Gol = imaginea entității.'), active_entity: t('Gol = valoarea de mai sus: peste 10 W sau pornit.') } },
+            { toggle: t('Alt stil pentru poza aceasta'), when: (item) => item.show_picture !== false && String(item.picture || '').startsWith('ccu:'), keys: ['picture_style'],
+              schema: () => [{ name: 'picture_style', selector: SEL(PICTURE_STYLES.map((s) => ({ value: s, label: pictureStyleLabel(s) }))) }], labels: { picture_style: t('Stilul pozei') } },
+            { toggle: t('Alege culoarea coșului'), when: (item) => item.show_picture !== false && item.picture === 'ccu:waste', keys: ['picture_color'],
+              schema: () => [{ name: 'picture_color', selector: { select: { mode: 'dropdown', custom_value: true, options: BIN_COLORS.map((c) => ({ value: c, label: binColorLabel(c) })) } } }], labels: { picture_color: t('Culoarea coșului') }, helpers: { picture_color: t('Alege o culoare sau scrie un cod, ex. #8e44ad.') } },
+            { toggle: t('Arată un al doilea rând din alt senzor'), schema: [{ name: 'sub_entity', selector: SENSOR() }, { name: 'sub_label', selector: TXT }],
+              labels: { sub_entity: t('Senzor pentru rândul de jos'), sub_label: t('Text după valoare (opțional)') },
+              helpers: { sub_entity: t('Ex. energia de azi (kWh). Ține locul etichetei.'), sub_label: t('Ex. „azi”. Pe telefon se ascunde.') } },
             { toggle: t('Arată autonomia sub valoare (pentru procentul bateriei)'), keys: ['runtime_load', 'runtime_load_entities', ...capacityKeys('runtime_'), 'runtime_grid_present', 'runtime_reserve_pct', 'runtime_shutdown_pct', 'runtime_power', 'runtime_charge_eta', 'runtime_while_charging'],
               infer: (item) => ({ runtime_capacity_source: capacitySourceOf(item, 'runtime_') }), redraw: ['runtime_capacity_source'], after: (item, v) => pruneCapacity(item, v.runtime_capacity_source, 'runtime_'),
               schema: (item) => [{ name: 'runtime_load', selector: SENSOR() }, { name: 'runtime_load_entities', selector: SENSOR({ multiple: true }) }, ...capacitySchema(capacitySourceOf(item, 'runtime_'), 'runtime_'), { name: 'runtime_grid_present', selector: ENT({ domain: 'binary_sensor' }) }, grid({ name: 'runtime_reserve_pct', selector: NUM(0, 100) }, { name: 'runtime_shutdown_pct', selector: NUM(0, 100) }), { name: 'runtime_power', selector: SENSOR() }, { name: 'runtime_charge_eta', selector: SEL([{ value: 'avg', label: t('Media ultimelor 10 minute') }, { value: 'now', label: t('Puterea de acum') }]) }, { name: 'runtime_while_charging', selector: BOOL }], defaults: { runtime_charge_eta: 'avg' },

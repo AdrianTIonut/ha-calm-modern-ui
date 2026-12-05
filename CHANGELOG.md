@@ -1,5 +1,31 @@
 # Istoric versiuni
 
+## 0.11.0 (2026-12-05)
+
+**Pe scurt:** antetul primește până la 6 valori, un al doilea rând din alt senzor și poze în loc de iconițe (18 animate, în 3 stiluri); cardul bateriei are spațiul de jos mai mic; bifele din editor arată corect. Fără opțiunile noi, antetele cu cel mult 3 valori arată ca înainte.
+*In short:* the header takes up to 6 values, a second line from another sensor and pictures instead of icons (18 animated ones, in 3 styles); the battery card has less space at the bottom; editor checkboxes show correctly. Without the new options, headers with up to 3 values look as before.
+
+### Antet / Header
+- **Până la 6 valori în `ccu-header-card` (erau 3)**; se arată doar câte configurezi. Cu 4–6 locul se împarte egal; 6 pe un rând pe tabletă, cel mult 5 pe un rând pe telefon (6 apar 3 + 3). Pe fiecare valoare, un **al doilea rând din alt senzor**: `sub_entity`, cu `sub_label` opțional (ex. „azi”); bifă în editorul vizual. Cu 4 valori, pe un card îngust toate stau pe un rând, cu iconița deasupra valorii, fără ceas. Antetele cu cel mult 3 valori și fără `sub_entity` arată ca înainte. (Ticket #1.)
+- *English:* **Up to 6 values in `ccu-header-card` (was 3)**; only the configured ones show. With 4–6 the space is shared equally; 6 on one row on a tablet, up to 5 on one row on a phone (6 show as 3 + 3). Each value takes an optional **second line from another sensor**: `sub_entity`, with an optional `sub_label` (e.g. “today”); a checkbox in the visual editor. With 4 values a narrow card keeps them on one row, with the icon above the value and without the clock. Headers with up to 3 values and no `sub_entity` look as before. (Issue #1.)
+
+- **Imagine în loc de iconiță** pe fiecare valoare din antet, opțional: `show_picture: true` (imaginea entității) sau `picture: /local/…`; doar adrese din HA; fără imagine rămâne iconița. Imaginile sunt rotunde sau, cu `picture_square: true`, pătrate. Bife în editor. (Ticket #1.)
+- *English:* **A picture instead of the icon** on each header value, optional: `show_picture: true` (the entity picture) or `picture: /local/…`; only addresses inside HA; without a picture the icon stays. Pictures are round, or square with `picture_square: true`. Editor checkboxes. (Issue #1.)
+
+- **18 poze animate incluse în card** pentru antet, fără casetă, în 3 stiluri (`picture_style: duo | line | graphite`), cu coș de gunoi în culorile colectării selective (`picture_color`): `picture: ccu:washer`, alese din listă în editor; se mișcă doar cât aparatul e activ (`active_entity`, `animate_always`, `picture_static`).
+- *English:* **18 built-in animated pictures** for the header, with no tile, in 3 styles (`picture_style: duo | line | graphite`) and a waste bin in sorting colours (`picture_color`): `picture: ccu:washer`, picked from a list in the editor; they move only while the device is active (`active_entity`, `animate_always`, `picture_static`).
+
+- **Al doilea rând pe card îngust:** cu cel mult 3 valori nimic nu mai iese din card (și în stilul `bar`): sub 600 px (690 px cu `bar`) se ascunde eticheta rândului (ex. „azi”), iar cu `bar`, sub 380 px, imaginea stă deasupra valorii.
+- *English:* **Second line on a narrow card:** with up to 3 values nothing runs out of the card any more (also with `bar`): below 600 px (690 px with `bar`) the second line’s label (e.g. “today”) hides, and with `bar`, below 380 px, the icon sits above the value.
+
+### Editor vizual / Visual editor
+- **Bifele pentru opțiuni pornite implicit se arată bifate.** „Arată ceasul” (și la fel titlul cardului de baterie, crucea telecomenzii, textul de lângă valorile solare, excluderea telefoanelor) apărea debifată deși opțiunea era pornită.
+- *English:* **Checkboxes for options that are on by default now show as on.** “Show the clock” (likewise the battery card title, the remote’s D-pad, the labels next to the solar values, excluding phones) showed as off although the option was on.
+
+### Baterie / Battery
+- **Spațiul de sub cardul bateriei e egal cu cel de sus.** Cardul e cu 22 px mai scund în mod normal și cu 10 px în pană de curent. (Ticket #2.)
+- *English:* **The space under the battery card now matches the top.** The card is 22 px shorter normally and 10 px during an outage. (Issue #2.)
+
 ## 0.10.0 (2026-11-24)
 
 **Pe scurt:** două teme noi (`quiet-slate`, `cyberpunk`), opțiuni noi pe orice card (`scale`, `radius`, `glow`, `night`, `font`, `effects`), „ce se vede pe buton / chips / meniu”, starea „selectat”, pericol separat de atenție, valul Solar care urmează producția de azi, fonturi livrate și câteva îmbunătățiri la baterie și grafic. Totul e opțional și oprit implicit: cardurile existente arată la fel.

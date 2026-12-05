@@ -447,6 +447,8 @@ export const CCU_THEME = `
 .ccu-head .vals > span.has-label .ccu-ico { --ico: 22px; }
 .ccu-head .vals .tx { display: grid; line-height: 1.15; } .ccu-head .vals .tx b { font-size: 13.5px; font-weight: 600; }
 .ccu-head .vals .tx small { font-size: 11px; font-weight: 500; color: var(--ccu-muted); } .ccu-head .vals .tx small.rt { font-size: 10.5px; white-space: nowrap; }
+.ccu-head .vals .tx small.sub i { font-style: normal; }
+:host([data-feat~="bar"]) .ccu-head .vals .tx.has-sub { flex-direction: column; }   /* al doilea rând stă sub valoare și în stilul „bar” */
 .ccu-head .clock { text-align: right; line-height: 1.1; font-size: 22px; font-weight: 600; letter-spacing: -.01em; padding-left: 12px; border-left: var(--ccu-bw) solid var(--ccu-line); }
 .ccu-head .clock small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--ccu-muted); letter-spacing: 0; }
 .c-accent { color: var(--ccu-c-blue); } .c-on { color: var(--ccu-c-yellow); } .c-alert { color: var(--ccu-c-orange); } .c-ok { color: var(--ccu-c-green); } .c-muted { color: var(--ccu-muted); }
@@ -607,7 +609,8 @@ export const CCU_THEME = `
 .ccu-bat-shell[data-state="backup"] .fill { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 16px -2px rgba(244,105,75,.55); }
 .ccu-bat-shell .pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .ccu-bat-info { display: grid; gap: 6px; font-size: 13px; min-width: 0; } .ccu-bat-info .a { color: var(--ccu-muted); } .ccu-bat-info .a b { color: var(--ccu-text); font-weight: 600; } .ccu-bat-info .e { white-space: nowrap; } .ccu-bat-info .u, .ccu-bat-info .a, .ccu-bat-info .d { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .ccu-bat-info i { font-style: normal; } .ccu-bat-info b { white-space: nowrap; } .ccu-bat-info .u, .ccu-bat-info .d { color: var(--ccu-muted); } .ccu-bat-info .u b, .ccu-bat-info .d b { color: var(--ccu-text); font-weight: 600; } .ccu-bat-info .d { font-size: 12px; }
-.ccu-bat-slider { position: relative; margin: 20px 10px 58px; }
+.ccu-bat-slider { position: relative; margin: 20px 10px 36px; }   /* jos: loc pentru eticheta de sub cursor (un rând) */
+.ccu-bat-slider.two { margin-bottom: 48px; }   /* pană de curent: două praguri, iar „oprire invertor” se rupe pe două rânduri */
 .ccu-bat-slider .tr { height: 4px; border-radius: 2px; background: rgba(148,163,184,.26); } .ccu-bat-slider .fl { height: 100%; border-radius: 2px; background: var(--ccu-c-yellow); box-shadow: 0 0 8px color-mix(in srgb, var(--ccu-c-yellow) 50%, transparent); }
 .ccu-bat-slider .mk { position: absolute; top: -4px; transform: translateX(-50%); display: grid; justify-items: center; }
 .ccu-bat-slider .mk i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ccu-bg); box-shadow: 0 0 8px currentColor; }
@@ -722,7 +725,231 @@ export const CCU_THEME = `
   .ccu-head .vals .ccu-ico, .ccu-head .vals > span.has-label .ccu-ico { --ico: 13px; } .ccu-head .vals .tx b { font-size: 12.5px; } .ccu-head .vals .tx small.rt { font-size: 10px; }
   .ccu-head .clock { font-size: 16px; padding-left: 6px; }
 }
+/* 4–6 valori: locul liber se împarte egal între ele, fiecare centrată în partea ei (cu cel mult 3 valori antetul rămâne ca înainte) */
+.ccu-head.four .vals > span, .ccu-head.four .vals > span.has-label { flex: 1 1 auto; justify-content: center; }
+/* al doilea rând rămâne vizibil pe ecrane înguste, fără textul de după valoare */
+@container (max-width: 520px) {
+  .ccu-head .vals > span.has-label .tx small.sub { display: block; }
+  .ccu-head .vals .tx small.sub i { display: none; }
+}
+/* 4 valori: pe un card mediu se strâng; pe telefon stau tot pe un rând, cu iconița deasupra (fără iconița antetului și fără ceas / valoarea din dreapta) */
+@container (max-width: 760px) {
+  .ccu-head.four > .ccu-ico { display: none; }
+  .ccu-head.four .vals > span, .ccu-head.four .vals > span.has-label { padding: 0 8px; gap: 6px; }
+  .ccu-head.four .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 600px) {
+  .ccu-head.four { padding: 10px 2px; gap: 0; }
+  .ccu-head.four .clock { display: none; }
+  .ccu-head.four .vals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  .ccu-head.four .vals > span, .ccu-head.four .vals > span.has-label, .ccu-head.four .vals > span:first-child { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; padding: 0 2px; text-align: center; }
+  .ccu-head.four .vals .ccu-ico, .ccu-head.four .vals > span.has-label .ccu-ico { --ico: 20px; }
+  .ccu-head.four .vals .tx { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
+  .ccu-head.four .vals .tx b { font-size: 14px; }
+  .ccu-head.four .vals > span.has-label .tx small { display: block; font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .ccu-head.four .vals > span.has-label .tx small.rt { font-size: 10.5px; white-space: normal; }
+  .ccu-head.four .vals .tx small.sub i { display: none; }
+}
+@container (max-width: 340px) {
+  .ccu-head.four .vals { font-size: 12px; } .ccu-head.four .vals .tx b { font-size: 12.5px; }
+}
+/* aceleași reguli pentru stilul „bar”, care are selectori mai puternici */
+@container (max-width: 900px) {
+  :host([data-feat~="bar"]) .ccu-head.four > .ccu-ico, :host([data-feat~="bar"]) .ccu-head.four .clock .ck { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label { padding: 0 8px; gap: 6px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label .ccu-ico { --ico: 22px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx b { font-size: 16px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx small { font-size: 12px; }
+}
+@container (max-width: 700px) {   /* stilul „bar” are text mai mare: trece mai devreme pe iconița deasupra */
+  :host([data-feat~="bar"]) .ccu-head.four { padding: 10px 2px; gap: 0; }
+  :host([data-feat~="bar"]) .ccu-head.four > .ccu-ico, :host([data-feat~="bar"]) .ccu-head.four .clock { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span, :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; padding: 0 2px; text-align: center; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label .ccu-ico { --ico: 20px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx b { font-size: 14px; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label .tx small { display: block; font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals > span.has-label .tx small.rt { white-space: normal; }
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx small.sub i { display: none; }
+}
+@container (max-width: 460px) {
+  :host([data-feat~="bar"]) .ccu-head .vals .tx small.sub { display: block; }
+}
+@container (max-width: 340px) {
+  :host([data-feat~="bar"]) .ccu-head.four .vals .tx b { font-size: 12.5px; }
+}
+/* 5–6 valori: un rând pe card lat; mai îngust se scurtează textul, apoi trec pe două rânduri (3 + 2 / 3 + 3) */
+@container (max-width: 1150px) {
+  .ccu-head.four.many > .ccu-ico { display: none; }
+}
+@container (max-width: 1060px) {
+  .ccu-head.four.many.n6 .vals .tx small.sub i { display: none; }
+  .ccu-head.four.many.n6 .vals > span, .ccu-head.four.many.n6 .vals > span.has-label { padding: 0 7px; gap: 6px; }
+  .ccu-head.four.many.n6 .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 900px) {
+  .ccu-head.four.many.n5 .vals .tx small.sub i { display: none; }
+  .ccu-head.four.many.n5 .vals > span, .ccu-head.four.many.n5 .vals > span.has-label { padding: 0 7px; gap: 6px; }
+  .ccu-head.four.many.n5 .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 700px) {
+  .ccu-head.four.many.n6 > .ccu-ico { display: none; }
+  .ccu-head.four.many.n6 .vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  .ccu-head.four.many.n6 .vals > span, .ccu-head.four.many.n6 .vals > span.has-label { min-width: 0; }
+  .ccu-head.four.many.n6 .vals > span:nth-child(4) { border-left: 0; padding-left: 0; }
+}
+@container (max-width: 620px) {
+  .ccu-head.four.many.n5 > .ccu-ico { display: none; }
+  .ccu-head.four.many.n5 .vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  .ccu-head.four.many.n5 .vals > span, .ccu-head.four.many.n5 .vals > span.has-label { min-width: 0; }
+  .ccu-head.four.many.n5 .vals > span:nth-child(4) { border-left: 0; padding-left: 0; }
+}
+@container (max-width: 600px) {
+  .ccu-head.four.many.n5 .vals { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
+  .ccu-head.four.many.n5 .vals > span:nth-child(4) { border-left: var(--ccu-bw) solid var(--ccu-line); padding: 0 2px; }
+  .ccu-head.four.many.n6 .vals { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+  .ccu-head.four.many.n6 .vals > span:nth-child(4) { border-left: 0; }
+}
+@container (max-width: 380px) {
+  .ccu-head.four.many.n5 .vals .tx b { font-size: 12.5px; }
+}
+@container (max-width: 329px) {
+  .ccu-head.four.many.n5 .vals { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+  .ccu-head.four.many.n5 .vals > span:nth-child(4) { border-left: 0; }
+}
+/* la fel în stilul „bar”, care are text mai mare */
+@container (max-width: 1150px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many > .ccu-ico, :host([data-feat~="bar"]) .ccu-head.four.many .clock .ck { display: none; }
+}
+@container (max-width: 1240px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals .tx small.sub i { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span, :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span.has-label { padding: 0 7px; gap: 6px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 1000px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals .tx small.sub i { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span, :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span.has-label { padding: 0 7px; gap: 6px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span:first-child { padding-left: 0; }
+}
+@container (max-width: 1000px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 > .ccu-ico { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span, :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span.has-label { min-width: 0; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n6 .vals > span:nth-child(4) { border-left: 0; padding-left: 0; }
+}
+@container (max-width: 860px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 > .ccu-ico { display: none; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span, :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span.has-label { min-width: 0; }
+  :host([data-feat~="bar"]) .ccu-head.four.many.n5 .vals > span:nth-child(4) { border-left: 0; padding-left: 0; }
+}
+@container (max-width: 700px) {
+  :host([data-feat~="bar"]) .ccu-head.four.many .vals { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+  :host([data-feat~="bar"]) .ccu-head.four.many .vals > span:nth-child(4) { border-left: 0; }
+}
 
+
+/* imagine în loc de iconiță: rotundă, mai mare decât iconița (!important: trece peste toate mărimile de iconiță de mai sus) */
+.ccu-head .vals .ccu-ico.pic { --ico: 34px !important; flex: 0 0 auto; border-radius: 50%; overflow: hidden; filter: none; }
+.ccu-head .vals .ccu-ico.pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ccu-head .vals .ccu-ico.pic.sq { border-radius: 5px; }   /* picture_square: colțurile imaginii rămân */
+@container (max-width: 1060px) { .ccu-head.many .vals .ccu-ico.pic { --ico: 28px !important; } }
+@container (max-width: 620px) { .ccu-head .vals .ccu-ico.pic { --ico: 28px !important; } }
+@container (max-width: 520px) { .ccu-head .vals .ccu-ico.pic { --ico: 24px !important; } }
+@container (max-width: 440px) { .ccu-head .vals .ccu-ico.pic { --ico: 18px !important; } }
+@container (max-width: 380px) { .ccu-head .vals .ccu-ico.pic { --ico: 14px !important; } }
+@container (max-width: 340px) { .ccu-head .vals .ccu-ico.pic { --ico: 13px !important; } }
+@container (max-width: 760px) { .ccu-head.four .vals .ccu-ico.pic { --ico: 24px !important; } }
+@container (max-width: 600px) { .ccu-head.four .vals .ccu-ico.pic { --ico: 30px !important; } }
+/* stilul „bar”: pe card îngust imaginea are cât iconița, ca să nu ceară loc în plus */
+@container (max-width: 900px) { :host([data-feat~="bar"]) .ccu-head.four .vals .ccu-ico.pic { --ico: 22px !important; } }
+@container (max-width: 760px) { :host([data-feat~="bar"]) .ccu-head .vals .ccu-ico.pic { --ico: 30px !important; } }
+@container (max-width: 640px) { :host([data-feat~="bar"]) .ccu-head .vals .ccu-ico.pic { --ico: 24px !important; } }
+@container (max-width: 460px) { :host([data-feat~="bar"]) .ccu-head .vals .ccu-ico.pic { --ico: 18px !important; } }
+@container (max-width: 700px) { :host([data-feat~="bar"]) .ccu-head.four .vals .ccu-ico.pic { --ico: 30px !important; } }
+
+/* pozele incluse (pictures.mjs): stau fixe; se mișcă doar cu data-run (aparat activ) și fără „reduce motion” */
+.ccu-ico.pic svg.ccup { display: block; width: 100%; height: 100%; stroke: none; fill: none; filter: none; overflow: visible; animation: none; }
+/* pozele incluse n-au casetă: nu se decupează și pot fi ceva mai mari decât o fotografie */
+.ccu-head .vals .ccu-ico.pic.flat { --ico: 34px !important; border-radius: 0; overflow: visible; }
+@container (max-width: 1060px) { .ccu-head.many .vals .ccu-ico.pic.flat { --ico: 28px !important; } }
+@container (max-width: 760px) { .ccu-head.four .vals .ccu-ico.pic.flat { --ico: 28px !important; } }
+@container (max-width: 620px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 28px !important; } }
+@container (max-width: 520px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 24px !important; } }
+@container (max-width: 440px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 20px !important; } }
+@container (max-width: 380px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 16px !important; } }
+@container (max-width: 340px) { .ccu-head .vals .ccu-ico.pic.flat { --ico: 13px !important; } }
+@container (min-width: 601px) and (max-width: 715px) { .ccu-head.four.many.n6 .vals .ccu-ico.pic.flat { --ico: 24px !important; } }
+@container (max-width: 600px) { .ccu-head.four .vals .ccu-ico.pic.flat { --ico: 32px !important; } }
+@container (max-width: 380px) { .ccu-head.four .vals .ccu-ico.pic.flat { --ico: 30px !important; } }
+.ccup .m-rise { opacity: 0; }
+.ccup .m-spark { opacity: 0; transform: scale(.4); }
+.ccup .m-bub { opacity: 0; }
+.ccup .m-glow { opacity: .25; }
+@media not (prefers-reduced-motion: reduce) {
+  .ccu-ico.pic[data-run] .m-spin { animation: ccup-turn 1.3s linear infinite; }
+  .ccu-ico.pic[data-run] .m-turn { animation: ccup-turn 14s linear infinite; }
+  .ccu-ico.pic[data-run] .m-turn.slow { animation-duration: 6s; }
+  .ccu-ico.pic[data-run] .m-pulse { animation: ccup-pulse 2.2s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-glow { animation: ccup-glow 2.2s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-blink { animation: ccup-blink 1.6s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-rec { animation: ccup-blink 1.1s steps(2, jump-none) infinite; }
+  .ccu-ico.pic[data-run] .m-flicker { animation: ccup-flicker 2.6s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-rise { animation: ccup-rise 2.7s ease-out infinite; }
+  .ccu-ico.pic[data-run] .m-spark { animation: ccup-spark 1.4s ease-out infinite; }
+  .ccu-ico.pic[data-run] .m-flow { animation: ccup-flow 1s linear infinite; }
+  .ccu-ico.pic[data-run] .m-shine { animation: ccup-shine 3.2s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-cell { animation: ccup-cell 2.4s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-bob { animation: ccup-bob 1.8s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-wave { animation: ccup-wave 1.8s linear infinite; }
+  .ccu-ico.pic[data-run] .m-wave.back { animation-duration: 2.8s; animation-direction: reverse; }
+  .ccu-ico.pic[data-run] .m-rock { animation: ccup-rock 2.4s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-bub { animation: ccup-bub 2.2s ease-in infinite; }
+  .ccu-ico.pic[data-run] .m-flame { animation: ccup-flame .9s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-heat { animation: ccup-heat 1.5s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-spray { animation: ccup-spray 1.2s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-air { animation: ccup-air 1.5s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-pan { animation: ccup-pan 5s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-door { animation: ccup-door 5s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-needle { animation: ccup-needle 3s ease-in-out infinite; }
+  .ccu-ico.pic[data-run] .m-lid { animation: ccup-lid 3.4s ease-in-out infinite; }
+}
+@keyframes ccup-turn { to { transform: rotate(360deg); } }
+@keyframes ccup-pulse { 50% { transform: scale(1.12); } }
+@keyframes ccup-glow { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes ccup-blink { 50% { opacity: .3; } }
+@keyframes ccup-flicker { 0%, 100% { opacity: 1; } 45% { opacity: .55; } 60% { opacity: .95; } }
+@keyframes ccup-rise { 0% { transform: translate(0, 0) scale(.7); opacity: 0; } 20% { opacity: .9; } 100% { transform: translate(9px, -17px) scale(1.5); opacity: 0; } }
+@keyframes ccup-spark { 20% { opacity: .75; } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes ccup-flow { to { stroke-dashoffset: -30; } }
+@keyframes ccup-shine { 0%, 20% { transform: translateX(0); } 80%, 100% { transform: translateX(118px); } }
+@keyframes ccup-cell { 0% { opacity: 0; } 25%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ccup-bob { 50% { transform: translateY(-3px); } }
+@keyframes ccup-wave { to { transform: translateX(-24px); } }
+@keyframes ccup-rock { 0%, 100% { transform: rotate(-17deg); } 50% { transform: rotate(17deg); } }
+@keyframes ccup-bub { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: .95; } 100% { transform: translateY(-20px); opacity: 0; } }
+@keyframes ccup-flame { 0%, 100% { transform: scale(1, 1) skewX(0); } 35% { transform: scale(.93, 1.12) skewX(-4deg); } 70% { transform: scale(1.05, .93) skewX(4deg); } }
+@keyframes ccup-heat { 0% { transform: translateY(5px); opacity: .25; } 50% { opacity: 1; } 100% { transform: translateY(-5px); opacity: .25; } }
+@keyframes ccup-spray { 0%, 100% { transform: scale(.45); opacity: .35; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes ccup-air { 0% { transform: translate(4px, -5px); opacity: 0; } 35%, 65% { opacity: 1; } 100% { transform: translate(-4px, 6px); opacity: 0; } }
+@keyframes ccup-pan { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes ccup-door { 0%, 15% { transform: translateY(0); } 45%, 65% { transform: translateY(-19px); } 95%, 100% { transform: translateY(0); } }
+@keyframes ccup-needle { 0%, 100% { transform: rotate(-45deg); } 50% { transform: rotate(18deg); } }
+@keyframes ccup-lid { 0%, 55%, 100% { transform: rotate(0); } 70%, 85% { transform: rotate(17deg); } }
+:host([data-anim="off"]) .ccu-ico svg.ccup * { animation: none !important; }
+:host([data-anim="calm"]) .ccu-ico svg.ccup * { animation-iteration-count: 3 !important; }
+
+/* „bar” cu cel mult 3 valori și al doilea rând: strâns pe card mai mic, iar pe cel mai îngust imaginea stă deasupra valorii */
+@container (max-width: 720px) { :host([data-feat~="bar"]) .ccu-head.subs .vals > span.has-label { padding: 0 8px; gap: 6px; } }
+@container (max-width: 690px) { :host([data-feat~="bar"]) .ccu-head.subs .vals .tx small.sub i { display: none; } }
+@container (max-width: 600px) { .ccu-head.subs .vals .tx small.sub i { display: none; } }
+@container (max-width: 530px) { :host([data-feat~="bar"]) .ccu-head.subs > .ccu-ico { display: none; } :host([data-feat~="bar"]) .ccu-head.subs .vals > span.has-label { padding: 0 5px; gap: 5px; } }
+@container (max-width: 380px) {
+  :host([data-feat~="bar"]) .ccu-head.subs { padding-left: 8px; padding-right: 8px; gap: 6px; }
+  :host([data-feat~="bar"]) .ccu-head.subs .vals > span, :host([data-feat~="bar"]) .ccu-head.subs .vals > span.has-label { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0 5px; }
+  :host([data-feat~="bar"]) .ccu-head.subs .vals .tx { align-items: center; text-align: center; }
+}
 
 /* ---- controale (ccu-controls-card) + titlu de secțiune (ccu-title-card) ---- */
 .ctl { position: relative; box-sizing: border-box; display: grid; gap: 10px; padding: 12px 14px; min-width: 0; color: var(--ccu-text);

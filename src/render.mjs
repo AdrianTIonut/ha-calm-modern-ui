@@ -4,6 +4,7 @@ import { t, intlLocale, getLang, decSep } from './i18n.mjs';
 import { str } from './config.mjs';
 import { stateOf, secondaryText, formatNumber } from './state.mjs';
 import { iconSvg, iconAnim, iconKey, DEFAULT_ANIM } from './icons.mjs';
+import { PICTURE_NAMES, PICTURE_STYLES, pictureSvg, isBinColor } from './pictures.mjs';
 import { colorVars } from './presets.mjs';
 
 // obiectele și NaN (un titlu / nume scris greșit în YAML) nu mai apar ca „[object Object]” / „NaN” pe ecran
@@ -327,7 +328,7 @@ export function renderChips(config, hass, opts = {}) {
 export function normalizeHeader(h) {
   const src = h && typeof h === 'object' ? h : {};
   const warnings = [];
-  const values = (Array.isArray(src.values) ? src.values : []).slice(0, 3).map((v, i) => {
+  const values = (Array.isArray(src.values) ? src.values : []).slice(0, 6).map((v, i) => {
     const o = typeof v === 'string' ? { entity: v } : { ...v };
     if (!o.entity || !/^[a-z_]+\.[a-z0-9_]+$/.test(o.entity)) { warnings.push(t('Valoarea #{n}: entity_id lipsă sau invalid.', { n: i + 1 })); return null; }
     if (o.color === true) o.color = 'on'; // YAML: `color: on` fără ghilimele devine boolean true
@@ -339,9 +340,21 @@ export function normalizeHeader(h) {
       if (v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)) rt[k] = v;
     }
     o.runtimeCfg = rt.load || (Array.isArray(rt.load_entities) && rt.load_entities.length) ? rt : null;
+    // imagine în loc de iconiță: `show_picture: true` (imaginea entității) sau `picture: /local/x.png`; doar adrese din HA
+    o.builtin = '';
+    if (typeof o.picture === 'string' && o.picture.startsWith('ccu:')) {   // poză inclusă în card: `picture: ccu:washer`
+      if (PICTURE_NAMES.includes(o.picture.slice(4))) o.builtin = o.picture.slice(4);
+      else { warnings.push(t('Valoarea #{n}: poza „{p}” nu există în card — ignorată.', { n: i + 1, p: o.picture })); delete o.picture; }
+    } else if (o.picture !== undefined && o.picture !== '' && !safePicture(o.picture)) { warnings.push(t('Valoarea #{n}: „picture” trebuie să fie o adresă din HA, care începe cu / — ignorată.', { n: i + 1 })); delete o.picture; }
+    o.usePicture = o.show_picture !== false && (o.show_picture === true || !!o.picture);
+    if (o.active_entity && !/^[a-z_]+\.[a-z0-9_]+$/.test(o.active_entity)) { warnings.push(t('Valoarea #{n}: „active_entity” invalid — ignorat.', { n: i + 1 })); delete o.active_entity; }
+    if (o.picture_style && !PICTURE_STYLES.includes(o.picture_style)) { warnings.push(t('Valoarea #{n}: stil de poză necunoscut „{s}” — ignorat.', { n: i + 1, s: o.picture_style })); delete o.picture_style; }
+    if (o.picture_color && !isBinColor(o.picture_color)) { warnings.push(t('Valoarea #{n}: culoare de coș necunoscută „{c}” — ignorată.', { n: i + 1, c: o.picture_color })); delete o.picture_color; }
+    // `sub_entity`: al doilea rând sub valoare, din alt senzor (ex. kWh de azi); `sub_label` = text după el
+    if (o.sub_entity && !/^[a-z_]+\.[a-z0-9_]+$/.test(o.sub_entity)) { warnings.push(t('Valoarea #{n}: „sub_entity” invalid — ignorat.', { n: i + 1 })); delete o.sub_entity; }
     return o;
   }).filter(Boolean);
-  if (Array.isArray(src.values) && src.values.length > 3) warnings.push(t('Header: maximum 3 valori; restul sunt ignorate.'));
+  if (Array.isArray(src.values) && src.values.length > 6) warnings.push(t('Header: maximum 6 valori; restul sunt ignorate.'));
   // `right`: în locul ceasului, o valoare (ex. temperatura exterioară): { entity, attribute?, label?, unit?, decimals? }.
   let right = null;
   if (src.right) {
@@ -349,7 +362,32 @@ export function normalizeHeader(h) {
     if (!r.entity || !/^[a-z_]+\.[a-z0-9_]+$/.test(r.entity)) warnings.push(t('Header: `right` are entity_id lipsă sau invalid — se arată ceasul.'));
     else right = r;
   }
-  return { header: { icon: src.icon || 'home', values, right, clock: right ? false : src.clock !== false, auto_kw: src.auto_kw !== false, tap_action: src.tap_action }, warnings };
+  const style = PICTURE_STYLES.includes(src.picture_style) ? src.picture_style : '';
+  if (src.picture_style && !style) warnings.push(t('Header: `picture_style` necunoscut (folosește {l}).', { l: PICTURE_STYLES.join(' / ') }));
+  return { header: { icon: src.icon || 'home', picture_style: style || 'duo', values, right, clock: right ? false : src.clock !== false, auto_kw: src.auto_kw !== false, tap_action: src.tap_action }, warnings };
+}
+
+const ACTIVE_STATES = ['on', 'open', 'opening', 'closing', 'cleaning', 'running', 'heating', 'cooling', 'heat', 'cool', 'playing', 'charging', 'washing', 'drying', 'recording', 'streaming', 'mowing'];
+
+/**
+ * Se mișcă poza? `picture_static` = niciodată, `animate_always` = mereu; altfel doar când aparatul e activ:
+ * după `active_entity` sau după valoare (peste 10 W / 0,01 kW / 0,1 A, ori stare „pornit”). La baterie cu `runtime_power`: cât se încarcă.
+ */
+export function pictureActive(v, hass) {
+  if (v.picture_static === true) return false;
+  if (v.animate_always === true) return true;
+  const rc = v.runtimeCfg;
+  if (!v.active_entity && rc && rc.power) {
+    const p = hass?.states?.[rc.power], n = Number(p?.state), k = p?.attributes?.unit_of_measurement === 'kW' ? 1000 : 1;
+    return Number.isFinite(n) && n * k * (rc.power_invert === true || rc.power_invert === 'true' ? -1 : 1) < -10;
+  }
+  const s = hass?.states?.[v.active_entity || v.entity];
+  if (!s) return false;
+  const n = Number(s.state);
+  if (s.state === '' || !Number.isFinite(n)) return ACTIVE_STATES.includes(String(s.state).toLowerCase());
+  const min = { W: 10, kW: 0.01, A: 0.1 }[s.attributes?.unit_of_measurement];
+  if (min !== undefined) return Math.abs(n) > min;
+  return !!v.active_entity && n > 0;   // alte numere (%, zile, litri) mișcă poza doar dacă senzorul e ales anume
 }
 
 function headerValue(v, hass, autoKw) {
@@ -379,17 +417,26 @@ export function renderHeader(config, hass, now, opts = {}) {
   const h = config.header || normalizeHeader(config).header;
   const vals = h.values.map((v, i) => {
     const t = esc(headerValue(v, hass, h.auto_kw));
-    const ico = v.icon ? `<span class="ccu-ico${v.color ? ` c-${v.color}` : ''}">${iconSvg(v.icon)}</span>` : '';
+    // imaginea (cea scrisă, altfel a entității); dacă nu există, rămâne iconița
+    const pic = v.usePicture ? safePicture(v.picture) || safePicture(hass?.states?.[v.entity]?.attributes?.entity_picture) : '';
+    const ico = v.usePicture && v.builtin ? `<span class="ccu-ico pic flat"${pictureActive(v, hass) ? ' data-run="1"' : ''}>${pictureSvg(v.builtin, i, v.picture_style || h.picture_style, v.picture_color)}</span>` : pic ? `<span class="ccu-ico pic${v.picture_square === true ? ' sq' : ''}"><img src="${esc(pic)}" alt="" loading="lazy"></span>` : v.icon ? `<span class="ccu-ico${v.color ? ` c-${v.color}` : ''}">${iconSvg(v.icon)}</span>` : '';
     // cu etichetă: valoare sus, etichetă mică dedesubt; textul de autonomie (opts.subs) ia locul etichetei
     const sub = opts.subs && opts.subs[i], lab = (Array.isArray(sub) ? sub.join('') : sub) || v.label;   // autonomia / „plin în” (`rt`) rămâne vizibilă și pe telefon; etichetele obișnuite se ascund acolo
-    if (lab) return `<span class="has-label">${ico}<span class="tx"><b${!v.icon && v.color ? ` class="c-${v.color}"` : ''}>${t}</b>${Array.isArray(sub) ? sub.map((x) => `<small class="rt">${esc(x)}</small>`).join('') : `<small${sub ? ' class="rt"' : ''}>${esc(lab)}</small>`}</span></span>`;
-    if (v.icon) return `<span>${ico}${t}</span>`;
+    // prioritate sub valoare: autonomia, apoi al doilea rând din `sub_entity`, apoi eticheta
+    if (v.sub_entity && !(Array.isArray(sub) ? sub.length : sub)) {
+      const second = esc(headerValue({ entity: v.sub_entity }, hass, h.auto_kw));
+      return `<span class="has-label">${ico}<span class="tx has-sub"><b${!ico && v.color ? ` class="c-${v.color}"` : ''}>${t}</b><small class="sub">${second}${v.sub_label ? `<i> ${esc(v.sub_label)}</i>` : ''}</small></span></span>`;
+    }
+    const below = sub && h.values.some((x) => x.sub_entity) ? ' has-sub' : '';   // lângă un al doilea rând din senzor, autonomia stă tot sub valoare (și în stilul „bar”)
+    if (lab) return `<span class="has-label">${ico}<span class="tx${below}"><b${!ico && v.color ? ` class="c-${v.color}"` : ''}>${t}</b>${Array.isArray(sub) ? sub.map((x) => `<small class="rt">${esc(x)}</small>`).join('') : `<small${sub ? ' class="rt"' : ''}>${esc(lab)}</small>`}</span></span>`;
+    if (ico) return `<span>${ico}${t}</span>`;
     return `<span${v.color ? ` class="c-${v.color}"` : ''}>${t}</span>`;
   }).join('');
   let clock = '';
   if (h.right) clock = `<span class="clock right">${esc(rightValue(h.right, hass))}${h.right.label ? `<small>${esc(h.right.label)}</small>` : ''}</span>`;
   else if (h.clock && now) { const c = formatClock(now); clock = `<span class="clock"><span class="ccu-ico ck" aria-hidden="true">${iconSvg('clock')}</span>${c.time}<small>${esc(c.date)}</small></span>`; }
-  return `<div class="ccu-head" data-id="header"><span class="ccu-ico">${iconSvg(h.icon)}</span><span class="vals">${vals}</span>${clock}</div>${notes(opts.warnings)}`;
+  const n = h.values.length, size = n > 3 ? ` four${n > 4 ? ` many n${n}` : ''}` : h.values.some((x) => x.sub_entity) ? ' subs' : '';   // 4: pe un rând; 5–6: un rând pe card lat, altfel 3 pe rând
+  return `<div class="ccu-head${size}" data-id="header"><span class="ccu-ico">${iconSvg(h.icon)}</span><span class="vals">${vals}</span>${clock}</div>${notes(opts.warnings)}`;
 }
 
 /** Normalizează meniul jos: items = [{ icon, label, path }] (path = adresă completă ce începe cu '/'). */

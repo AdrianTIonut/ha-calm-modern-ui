@@ -1,6 +1,7 @@
 // tests/render.test.mjs — render.mjs (șabloane + patchNodes). Rulare: node tests/render.test.mjs
 import { setLang } from '../src/i18n.mjs'; setLang('ro');   // testele verifică textele în română (limba sursă)
 import { waveModel, esc, formatClock, defaultTap, entityModel, renderButton, renderButtons, renderChips, normalizeHeader, renderHeader, patchNodes, sparkPath, normalizeNav, renderNav, safePicture, normalizePeople, renderPeople, visibleChips, normalizeWaste, wasteModel } from '../src/render.mjs';
+import { PICTURE_NAMES, PICTURE_STYLES, pictureSvg } from '../src/pictures.mjs';
 import { normalizeConfig } from '../src/config.mjs';
 
 let pass = 0, fail = 0;
@@ -52,10 +53,59 @@ t('card: coloane invalide → 2', () => has(renderButtons({ columns: 99, entitie
 t('chips: markup', () => { const h = renderChips(cfg({ entities: ['light.a'] }), hass); return has(h, 'class="ccu-chips"') === true && has(h, 'class="ccu-chip"') === true && has(h, 'role="button"') === true || h; });
 t('chips: show_state adaugă starea', () => { const h = renderChips(cfg({ entities: [{ entity: 'light.a', show_state: true }] }), hass); return has(h, '<b>pornit</b>'); });
 
-t('header: normalizare — max 3 valori, culori valide', () => {
-  const r = normalizeHeader({ values: ['sensor.p', { entity: 'sensor.t', color: 'roz' }, 'sensor.n', 'light.a'] });
-  return (r.header.values.length === 3 && r.header.values[1].color === undefined && r.warnings.length === 2) || JSON.stringify(r);
+t('header: normalizare — max 6 valori, culori valide', () => {
+  const r = normalizeHeader({ values: ['sensor.p', { entity: 'sensor.t', color: 'roz' }, 'sensor.n', 'light.a', 'sensor.p', 'sensor.t', 'sensor.n'] });
+  return (r.header.values.length === 6 && r.header.values[1].color === undefined && r.warnings.length === 2) || JSON.stringify(r);
 });
+t('header: clasa după numărul de valori (3, 4, 5, 6)', () => {
+  const cls = (n) => /class="(ccu-head[^"]*)"/.exec(renderHeader({ header: normalizeHeader({ values: Array(n).fill('sensor.p') }).header }, hass, null))[1];
+  const got = [3, 4, 5, 6].map(cls).join('|');
+  return got === 'ccu-head|ccu-head four|ccu-head four many n5|ccu-head four many n6' || got;
+});
+// ---- header: 4 valori și al doilea rând din alt senzor (`sub_entity`) ----
+const hs = { states: { 'sensor.w': { state: '542', attributes: { unit_of_measurement: 'W' } }, 'sensor.kwh': { state: '7.4', attributes: { unit_of_measurement: 'kWh' } }, 'sensor.big': { state: '1830', attributes: { unit_of_measurement: 'W' } } } };
+const rs = (v, subs) => renderHeader({ header: normalizeHeader({ values: [].concat(v) }).header }, hs, null, subs ? { subs } : {});
+t('header: clasa „four” doar la 4 valori', () => has(rs(['sensor.w', 'sensor.w', 'sensor.w', 'sensor.w']), 'class="ccu-head four"') === true && not(rs(['sensor.w', 'sensor.w', 'sensor.w']), 'four') === true);
+t('header sub_entity: al doilea rând din alt senzor, cu text opțional', () => { const h = rs({ entity: 'sensor.w', sub_entity: 'sensor.kwh', sub_label: 'azi' }); return (/<small class="sub">7,40 kWh<i> azi<\/i><\/small>/.test(h) && h.includes('tx has-sub')) || h; });
+t('header sub_entity: fără sub_label doar valoarea', () => has(rs({ entity: 'sensor.w', sub_entity: 'sensor.kwh' }), '<small class="sub">7,40 kWh</small>'));
+t('header sub_entity: W ≥ 1000 → kW și pe rândul de jos', () => has(rs({ entity: 'sensor.w', sub_entity: 'sensor.big' }), '<small class="sub">1,83 kW</small>'));
+t('header sub_entity: ține locul etichetei', () => not(rs({ entity: 'sensor.w', label: 'Rețea', sub_entity: 'sensor.kwh' }), 'Rețea'));
+t('header sub_entity: autonomia are prioritate', () => { const h = rs({ entity: 'sensor.w', sub_entity: 'sensor.kwh' }, ['~19 h']); return (h.includes('~19 h') && !h.includes('7,40')) || h; });
+t('header sub_entity: autonomia de lângă stă și ea sub valoare', () => { const h = rs([{ entity: 'sensor.w', sub_entity: 'sensor.kwh' }, 'sensor.w'], ['', '~19 h']); return (h.match(/tx has-sub/g) || []).length === 2 || h; });
+t('header fără sub_entity: autonomia rămâne ca înainte', () => not(rs(['sensor.w'], ['~19 h']), 'has-sub'));
+t('header sub_entity: senzor lipsă → „—”', () => has(rs({ entity: 'sensor.w', sub_entity: 'sensor.lipsa' }), '<small class="sub">—</small>'));
+t('header sub_entity: invalid → avertisment, rămâne eticheta', () => { const r = normalizeHeader({ values: [{ entity: 'sensor.w', sub_entity: '<img>', label: 'x' }] }); return (r.warnings.length === 1 && r.header.values[0].sub_entity === undefined) || JSON.stringify(r); });
+t('header sub_label: escapat', () => has(rs({ entity: 'sensor.w', sub_entity: 'sensor.kwh', sub_label: '<img src=x>' }), '&lt;img src=x&gt;'));
+// ---- header: imagine în loc de iconiță ----
+const hp = { states: { 'sensor.a': { state: '5', attributes: { entity_picture: '/api/image/serve/abc/512x512' } }, 'sensor.b': { state: '6', attributes: {} }, 'sensor.x': { state: '7', attributes: { entity_picture: 'https://exemplu.ro/x.png' } } } };
+const rp = (v) => renderHeader({ header: normalizeHeader({ values: [v] }).header }, hp, null);
+t('header imagine: show_picture → imaginea entității', () => has(rp({ entity: 'sensor.a', icon: 'bolt', show_picture: true }), '<span class="ccu-ico pic"><img src="/api/image/serve/abc/512x512" alt="" loading="lazy"></span>'));
+t('header imagine: picture_square → clasa „sq”, implicit rotundă', () => (rp({ entity: 'sensor.a', show_picture: true, picture_square: true }).includes('class="ccu-ico pic sq"') && !rp({ entity: 'sensor.a', show_picture: true }).includes('pic sq')) || 'clasă greșită');
+t('header imagine: implicit rămâne iconița', () => not(rp({ entity: 'sensor.a', icon: 'bolt' }), '<img'));
+t('header imagine: adresa scrisă are prioritate și pornește singură', () => has(rp({ entity: 'sensor.a', picture: '/local/solar.png' }), 'src="/local/solar.png"'));
+t('header imagine: show_picture false o oprește', () => not(rp({ entity: 'sensor.a', picture: '/local/solar.png', show_picture: false }), '<img'));
+t('header imagine: fără imagine rămâne iconița', () => { const h = rp({ entity: 'sensor.b', icon: 'bolt', color: 'ok', show_picture: true }); return (!h.includes('<img') && h.includes('<span class="ccu-ico c-ok"><svg')) || h; });
+t('header imagine: adresă externă a entității ignorată', () => not(rp({ entity: 'sensor.x', icon: 'bolt', show_picture: true }), '<img'));
+t('header imagine: adresă scrisă invalidă → avertisment', () => { const bad = ['https://a.ro/x.png', '//a.ro/x.png', 'javascript:alert(1)', '/x" onerror="a']; const r = bad.map((p) => normalizeHeader({ values: [{ entity: 'sensor.a', picture: p }] })); return r.every((n) => n.warnings.length === 1 && n.header.values[0].picture === undefined && !n.header.values[0].usePicture) || JSON.stringify(r); });
+t('header imagine: merge cu al doilea rând', () => { const h = rp({ entity: 'sensor.a', show_picture: true, sub_entity: 'sensor.b' }); return (h.includes('ccu-ico pic') && h.includes('<small class="sub">')) || h; });
+// ---- header: pozele incluse în card și animația lor ----
+const ha = { states: { 'sensor.w': { state: '410', attributes: { unit_of_measurement: 'W' } }, 'sensor.idle': { state: '3', attributes: { unit_of_measurement: 'W' } }, 'sensor.kw': { state: '-1.4', attributes: { unit_of_measurement: 'kW' } }, 'sensor.days': { state: '3', attributes: { unit_of_measurement: 'days' } }, 'switch.s': { state: 'on', attributes: {} }, 'cover.g': { state: 'closed', attributes: {} }, 'sensor.soc': { state: '50', attributes: { unit_of_measurement: '%' } }, 'sensor.p': { state: '-900', attributes: { unit_of_measurement: 'W' } } } };
+const ra = (v) => renderHeader({ header: normalizeHeader({ values: [].concat(v) }).header }, ha, null);
+const runs = (v) => ra(v).includes('data-run="1"');
+t('header poză: ccu:nume desenează SVG-ul, fără <img>', () => { const h = ra({ entity: 'sensor.w', picture: 'ccu:washer' }); return (h.includes('<svg class="ccup flat s-duo p-washer"') && !h.includes('<img') && h.includes('ccu-ico pic')) || h.slice(0, 200); });
+t('header poză: nume necunoscut → avertisment și iconița rămâne', () => { const r = normalizeHeader({ values: [{ entity: 'sensor.w', icon: 'bolt', picture: 'ccu:nimic' }] }); return (r.warnings.length === 1 && !r.header.values[0].usePicture) || JSON.stringify(r); });
+t('header poză: toate cele 18 se desenează în toate stilurile', () => { const bad = []; for (const n of PICTURE_NAMES) for (const st of PICTURE_STYLES) { const s = pictureSvg(n, 1, st); if (!s.startsWith('<svg') || !s.includes('s-' + st) || /undefined|NaN|\[object/.test(s) || (s.match(/<[^>]+>/g) || []).some((tag) => (tag.match(/\sstyle=/g) || []).length > 1)) bad.push(n + ' ' + st); } return (PICTURE_NAMES.length === 18 && !bad.length) || bad.slice(0, 5).join(); });
+t('header poză: fără casetă (clasa flat, fără dreptunghi de fond)', () => { const h = ra({ entity: 'sensor.w', picture: 'ccu:washer', picture_square: true }); return (h.includes('ccu-ico pic flat') && !h.includes(' sq') && !h.includes('<rect width="100"')) || h.slice(0, 200); });
+t('header poză: stil implicit duoton, apoi cel al antetului, apoi al valorii', () => { const one = (head, v) => renderHeader({ header: normalizeHeader({ ...head, values: [{ entity: 'sensor.w', picture: 'ccu:washer', ...v }] }).header }, ha, null); return (one({}, {}).includes('s-duo') && one({ picture_style: 'line' }, {}).includes('s-line') && one({ picture_style: 'line' }, { picture_style: 'graphite' }).includes('s-graphite')) || 'stil greșit'; });
+t('header poză: stil necunoscut → avertisment', () => { const n = normalizeHeader({ picture_style: 'neon', values: [{ entity: 'sensor.w', picture: 'ccu:washer', picture_style: 'x' }] }); return (n.warnings.length === 2 && n.header.picture_style === 'duo') || JSON.stringify(n.warnings); });
+t('header poză: culoarea coșului (nume, cod, implicit verde)', () => { const w = (c) => ra({ entity: 'sensor.days', picture: 'ccu:waste', ...(c ? { picture_color: c } : {}) }); return (w('yellow').includes('#f2c230') && w('#8e44ad').includes('#8e44ad') && w().includes('#2fa86e')) || 'culoare greșită'; });
+t('header poză: culoare invalidă nu ajunge în pagină', () => { const n = normalizeHeader({ values: [{ entity: 'sensor.days', picture: 'ccu:waste', picture_color: 'red"><img' }] }); return (n.warnings.length === 1 && n.header.values[0].picture_color === undefined) || JSON.stringify(n); });
+t('header poză: degradeuri cu id diferit pe același card', () => { const ids = [...ra([{ entity: 'sensor.w', picture: 'ccu:washer' }, { entity: 'sensor.w', picture: 'ccu:washer' }]).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]); return (ids.length > 0 && new Set(ids).size === ids.length) || ids.join(); });
+t('header poză: se mișcă peste 10 W și peste 0,01 kW (și negativ)', () => runs({ entity: 'sensor.w', picture: 'ccu:washer' }) && runs({ entity: 'sensor.kw', picture: 'ccu:grid' }) || 'nu se mișcă');
+t('header poză: stă sub prag, la zile și la „closed”', () => (!runs({ entity: 'sensor.idle', picture: 'ccu:washer' }) && !runs({ entity: 'sensor.days', picture: 'ccu:waste' }) && !runs({ entity: 'cover.g', picture: 'ccu:garage' })) || 'se mișcă degeaba');
+t('header poză: active_entity decide', () => runs({ entity: 'sensor.idle', picture: 'ccu:washer', active_entity: 'switch.s' }) && runs({ entity: 'sensor.idle', picture: 'ccu:waste', active_entity: 'sensor.days' }) && !runs({ entity: 'sensor.w', picture: 'ccu:garage', active_entity: 'cover.g' }) || 'active_entity ignorat');
+t('header poză: picture_static și animate_always', () => (!runs({ entity: 'sensor.w', picture: 'ccu:washer', picture_static: true }) && runs({ entity: 'sensor.idle', picture: 'ccu:washer', animate_always: true })) || 'opțiuni ignorate');
+t('header poză: bateria se mișcă doar cât se încarcă', () => { const v = { entity: 'sensor.soc', picture: 'ccu:battery', runtime_load: 'sensor.w', runtime_capacity_kwh: 10, runtime_power: 'sensor.p' }; return (runs(v) && !runs({ ...v, runtime_power_invert: true }) && !runs({ entity: 'sensor.soc', picture: 'ccu:battery' })) || 'greșit'; });
 t('header: valoare invalidă eliminată', () => { const r = normalizeHeader({ values: ['fara_punct'] }); return (r.header.values.length === 0 && r.warnings.length === 1) || JSON.stringify(r); });
 t('header: W ≥ 1000 → kW', () => has(renderHeader({ header: normalizeHeader({ values: ['sensor.p'] }).header }, hass, new Date(2026, 10, 14, 19, 17)), '1,82 kW'));
 t('header: ceas și dată', () => { const h = renderHeader({ header: normalizeHeader({ values: [] }).header }, hass, new Date(2026, 10, 14, 19, 17)); return has(h, '19:17<small>sâm 14 nov</small>'); });

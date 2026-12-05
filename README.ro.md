@@ -23,9 +23,19 @@ portocaliu pentru atenție. Un singur fișier JavaScript (`ccu.js`), fără reț
 | `ccu-weather-card` | Vreme: valori din stația ta (Ecowitt etc.), prognoză pe 5 zile și scenă animată (ploaie, lapoviță, ninsoare, vânt, furtună, ceață, senin / noapte) |
 | `ccu-people-card` | Cine e acasă: chips sau avatare mari „familie” |
 | `ccu-vehicle-card` | Documente și revizii pentru mașini: RCA, ITP, rovinietă, revizie și ulei pe kilometri, cu date editabile și alerte |
-| `ccu-header-card` | Antet pe un rând: iconiță, până la 3 valori (cu autonomia bateriei sub procent), ceas sau o valoare în dreapta |
+| `ccu-header-card` | Antet pe un rând: iconiță, până la 6 valori (cu un al doilea rând din alt senzor sau autonomia bateriei sub procent), ceas sau o valoare în dreapta |
 | `ccu-nav-card` | Meniu de jos pentru tabletă și telefon: pagini și butoane diferite pe dispozitiv, apăsare lungă, insigne, butoane condiționate, fix jos |
 | `ccu-title-card` | Titlu de secțiune cu iconiță și subtitlu |
+
+## Noutăți în 0.11.0
+
+<img src="https://raw.githubusercontent.com/AdrianTIonut/ha-calm-modern-ui/main/docs/img/header-pictures.png" width="726" alt="antetul cu cele trei stiluri de poze și coșurile de colectare selectivă (date demonstrative inventate)">
+
+- **Antet cu până la 6 valori** (erau 3), așezate după lățimea cardului, și un **al doilea rând din alt senzor** la fiecare valoare.
+- **Poze în loc de iconițe:** 18 poze animate incluse, în 3 stiluri (`duo`, `line`, `graphite`), coș de gunoi în culorile colectării selective, imaginea entității sau fișierul tău. Vezi [Poze în antet](#poze-în-antet-nou-în-0110).
+- **Cardul bateriei:** spațiul de jos e egal cu cel de sus.
+- **Editor vizual:** opțiunile pornite implicit apar bifate.
+- Fără opțiunile noi, antetele cu cel mult 3 valori arată ca înainte. Detalii în [CHANGELOG.md](CHANGELOG.md).
 
 ## Noutăți în 0.10.0
 
@@ -340,7 +350,7 @@ entities:
 type: custom:ccu-header-card
 header:
   icon: home
-  values:                       # maximum 3
+  values:                       # maximum 6 (3 până la versiunea 0.10.0)
     - { entity: sensor.temperatura, icon: thermo, color: accent, label: (medie) }
     - { entity: sensor.solar, icon: sun, color: on, label: Solar }
     - { entity: sensor.baterie_soc, icon: battery, color: ok, label: Baterie }
@@ -366,6 +376,66 @@ header:
 ```
 
 În editorul vizual e bifa *Arată autonomia sub valoare* de la fiecare valoare.
+
+**Până la 6 valori și un al doilea rând** *(nou în 0.11.0)*. Antetul primește până la 6 valori și arată doar câte configurezi, iar fiecare poate avea dedesubt un al doilea rând citit **din senzorul lui**, de exemplu energia de azi sub puterea de acum:
+
+```yaml
+type: custom:ccu-header-card
+header:
+  icon: bolt
+  values:
+    - { entity: sensor.putere_retea, icon: mdi:transmission-tower, color: accent, sub_entity: sensor.import_azi, sub_label: azi }
+    - { entity: sensor.putere_solar, icon: mdi:solar-power, color: on, sub_entity: sensor.solar_azi, sub_label: azi }
+    - { entity: sensor.consum_casa, icon: mdi:home, color: accent, sub_entity: sensor.consum_azi, sub_label: azi }
+    - entity: sensor.baterie_nivel
+      icon: battery
+      color: ok
+      runtime_load: sensor.consum_casa
+      runtime_capacity_kwh: 10
+```
+
+- `sub_entity` ține locul etichetei (`label`); autonomia bateriei, dacă e configurată pe aceeași valoare, are prioritate. `sub_label` e un text opțional după a doua valoare și se ascunde pe carduri înguste.
+- Cu 4 valori, un card mai îngust de circa 760 px ascunde iconița antetului. Sub 600 px (700 px cu efectul `bar`) toate patru stau **pe un singur rând, cu iconița deasupra valorii**, iar ceasul sau valoarea `right` se ascunde.
+- Cu 4–6 valori locul liber se împarte egal între ele. Pe un card mai lat de 700 px toate 6 stau pe un rând (5 peste 620 px; cu efectul `bar` peste 1000 / 860 px). Pe telefon încap **cel mult 5 pe un rând** (sub 330 px: 3 + 2), iar 6 apar 3 + 3, cu iconița sau imaginea deasupra valorii. Textul `sub_label` se ascunde primul, când locul se strânge.
+- În editorul vizual: bifa *Arată un al doilea rând din alt senzor* de la fiecare valoare.
+
+### Poze în antet *(nou în 0.11.0)*
+
+<img src="https://raw.githubusercontent.com/AdrianTIonut/ha-calm-modern-ui/main/docs/img/header-pictures.png" width="726" alt="antetul cu cele trei stiluri de poze și coșurile de colectare selectivă (date demonstrative inventate)">
+
+Fiecare valoare din antet poate avea o poză în loc de iconiță: una dintre pozele animate ale cardului, imaginea entității sau fișierul tău.
+
+```yaml
+type: custom:ccu-header-card
+header:
+  picture_style: duo          # duo (implicit) | line | graphite, pentru tot antetul
+  values:
+    - { entity: sensor.putere_retea, picture: "ccu:grid", sub_entity: sensor.import_azi }
+    - { entity: sensor.masina_spalat_putere, picture: "ccu:washer", picture_style: line }     # alt stil doar la această valoare
+    - { entity: sensor.garaj_putere, picture: "ccu:garage", active_entity: cover.usa_garaj }  # se mișcă cât ușa e deschisă sau în mișcare
+    - { entity: sensor.colectare_hartie, picture: "ccu:waste", picture_color: blue }
+    - { entity: person.alex, show_picture: true, picture_square: true }                       # imaginea entității
+    - { entity: sensor.piscina_putere, picture: /local/piscina.png }                          # fișierul tău
+```
+
+**Pozele animate incluse** (`picture: ccu:nume`) sunt desenate de card, deci nu ai nimic de copiat. Nu au casetă, iar culorile urmează tema.
+
+| | | |
+|---|---|---|
+| `grid` (rețea) | `solar` | `home` (casă) |
+| `battery` (baterie) | `car` (mașină) | `ev-charger` (încărcător auto) |
+| `pool` (piscină) | `heat-pump` (pompă de căldură) | `boiler` |
+| `washer` (mașină de spălat) | `dryer` (uscător) | `dishwasher` (mașină de vase) |
+| `ac` (aer condiționat) | `bulb` (bec) | `camera` |
+| `garage` (garaj) | `water` (apă) | `waste` (gunoi) |
+
+- **Stil:** `picture_style: duo` (duoton, implicit), `line` (linie) sau `graphite` (grafit), pe `header:` și, dacă vrei, pe o singură valoare.
+- **Colectare selectivă:** pe `ccu:waste`, `picture_color: yellow | blue | green | brown | black | red | white` sau un cod propriu `#rrggbb`.
+- **Mișcare:** o poză se mișcă doar cât aparatul e activ: valoarea peste 10 W (0,01 kW, 0,1 A) sau o stare „pornit”. Cu `active_entity:` decide alt senzor; bateria cu `runtime_power` se mișcă cât se încarcă. `animate_always: true` mișcă mereu, `picture_static: true` niciodată. Se aplică setările `motion` / `animations` ale cardului și „reduce motion”; pe telefon mișcarea implicită e scurtă și calmă (`motion: full` o ține continuă).
+
+**Imaginile tale:** `show_picture: true` folosește imaginea entității (`entity_picture`), `picture: /local/solar.png` folosește fișierul tău (pornește singură opțiunea). Se încarcă doar adrese din Home Assistant (care încep cu `/`); fără imagine rămâne iconița. Sunt rotunde, sau pătrate cu `picture_square: true`.
+
+În editorul vizual, la fiecare valoare: *Arată imagine în loc de iconiță*, apoi lista de poze; *Alege stilul pozelor* (tot antetul), *Alt stil pentru poza aceasta* și *Alege culoarea coșului*.
 
 ## ccu-nav-card
 
